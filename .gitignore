@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ferramentas locais (perfil do Chrome e screenshots de QA) - nunca versionar
+/.taste-skill/
+/shots/

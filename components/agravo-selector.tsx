@@ -98,7 +98,7 @@ export function AgravoSelector({
               {a.nome}
               {estado !== "coletado" && (
                 <span
-                  className={`mono rounded-full px-1.5 py-px text-[0.56rem] uppercase tracking-[0.08em] ${
+                  className={`mono rounded-full px-1.5 py-px text-[13px] ${
                     ativo ? "bg-white/15 text-canvas/80" : estado === "erro" ? "bg-danger-wash text-danger" : "bg-canvas-deep text-ink-mute"
                   }`}
                 >
@@ -136,14 +136,14 @@ export function AgravoPendente({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`mono inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[0.65rem] font-medium uppercase tracking-[0.12em] ${
+              className={`mono inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-[13px] font-medium ${
                 estado === "erro" ? "bg-danger-wash text-danger" : "bg-accent-wash text-accent"
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${estado === "erro" ? "bg-danger" : "dot-live bg-accent"}`} />
               {estado === "erro" ? "última coleta falhou" : "aguardando primeira coleta"}
             </span>
-            <span className="mono text-[0.65rem] uppercase tracking-[0.12em] text-ink-mute">{def.sistema}</span>
+            <span className="mono text-[13px] text-ink-mute">{def.sistema}</span>
           </div>
           <h2 className="mt-5 text-[clamp(1.6rem,3vw,2.3rem)] leading-tight">
             {estado === "erro"
@@ -157,13 +157,13 @@ export function AgravoPendente({
               : "Enquanto o ETL não rodar para este agravo, nada é estimado, interpolado ou preenchido com zero."}
           </p>
           {mensagem && (
-            <p className="mono mt-4 max-w-xl rounded-lg bg-canvas px-3 py-2 text-[0.72rem] leading-relaxed text-ink-mute">
+            <p className="mono mt-4 max-w-xl rounded-lg bg-canvas px-3 py-2 text-[13px] leading-relaxed text-ink-mute">
               {mensagem}
             </p>
           )}
           <div className="mt-6">
             <p className="kicker">{estado === "erro" ? "Para tentar de novo (só adianta se a API mudar)" : "Para coletar"}</p>
-            <pre className="theme-night mono mt-2 overflow-x-auto rounded-xl border border-line px-4 py-3 text-[0.78rem] text-ink">
+            <pre className="mono mt-2 overflow-x-auto rounded-xl border border-line px-4 py-3 text-[13px] text-ink">
               <span className="select-none text-ink-mute">$ </span>
               {comando}
             </pre>
@@ -181,7 +181,7 @@ export function AgravoPendente({
           </div>
           <div>
             <dt className="kicker">Recurso oficial</dt>
-            <dd className="mono mt-1 break-all text-[0.74rem] text-ink-soft">apidadosabertos.saude.gov.br{def.recurso}</dd>
+            <dd className="mono mt-1 break-all text-[13px] text-ink-soft">apidadosabertos.saude.gov.br{def.recurso}</dd>
           </div>
           <div>
             <dt className="kicker">Método</dt>
@@ -191,7 +191,7 @@ export function AgravoPendente({
                 : "Amostragem sistemática de páginas, estratificada por ano quando a fonte permite, com fração amostral declarada."}
             </dd>
           </div>
-          <Link href="/metodologia#agravos" className="mono inline-block text-[0.68rem] uppercase tracking-[0.12em] text-brand link-underline">
+          <Link href="/metodologia#agravos" className="mono inline-block text-[13px] text-brand link-underline">
             Limitações deste agravo →
           </Link>
         </dl>

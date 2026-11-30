@@ -1,0 +1,115 @@
+/* HealthData Brasil, página inicial: CSS da página, só dentro dos visuais (janela do hero,
+   app-frame, mapas) e um --p-h por grupo de cards. Tudo o mais vem do kit em /assets. */
+
+/* ------------------------------------------------------------------ janela do hero (o mapa) */
+.hw { background: #fff; color: #141414; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 30px 70px -30px rgb(0 0 0 / .35); text-align: left; }
+.hw__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; color: #5c5c58; }
+.hw__bar b { font-weight: 500; color: #141414; }
+.hw__bar .sp { flex: 1; }
+.hw__dots { display: flex; gap: 6px; } .hw__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dcdcd8; }
+.hw__body { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 420px; }
+.hw__list { border-right: 1px solid rgb(0 0 0 / .07); padding: 10px; display: grid; align-content: start; gap: 2px; }
+.hw__q { height: 34px; margin-bottom: 6px; border-radius: 9px; background: #f2f2ef; display: flex; align-items: center; padding: 0 10px; color: #6b6b66; font-size: 13px; }
+.hw__row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 1px 10px; padding: 8px; border-radius: 9px; font-size: 13px; }
+.hw__row.is-on { background: #f2f2ef; }
+.hw__row i { grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 500 12px/1 var(--font-mono); font-style: normal; background: #ebebe8; color: #141414; }
+.hw__row.is-on i { background: var(--p-accent); color: #fff; }
+.hw__row b { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw__row time { font: 500 13px/1.4 var(--font-mono); color: #141414; }
+.hw__row span { grid-column: 2 / -1; color: #6b6b66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw__map { position: relative; min-width: 0; padding: 12px 16px; }
+.hw__svg { display: block; width: 62%; margin-left: 4%; height: auto; }
+.map-ufs path { stroke: #fff; stroke-width: 1.2; }
+.map-sel { fill: none; stroke: #141414; stroke-width: 3; stroke-linejoin: round; }
+.hw__card { position: absolute; top: 16px; right: 16px; width: 220px; display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 12px 30px -16px rgb(0 0 0 / .3); }
+.hw__uf { font-weight: 500; font-size: 15px; } .hw__uf span { color: #6b6b66; font-weight: 400; font-size: 13px; margin-left: 4px; }
+.hw__kpi { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 8px; border-top: 1px solid rgb(0 0 0 / .07); font-size: 13px; color: #5c5c58; }
+.hw__kpi b { font: 500 18px/1 var(--font-mono); color: #141414; }
+.hw__note { font-size: 12px; color: #6b6b66; }
+@media (max-width: 1023px) { .hw__src { display: none; } }
+@media (max-width: 639px) {
+  .hw__body { grid-template-columns: minmax(0, 1fr); min-height: 300px; }
+  .hw__list { display: none; }
+  .hw__svg { width: 70%; margin-left: 0; }
+  .hw__card { width: 168px; top: 12px; right: 12px; padding: 12px; }
+  .hw__note { display: none; }
+}
+
+/* ------------------------------------------------------------------ app-frame (receita do kit) */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+.app .ui-win__row.is-sel { background: var(--u-tint); }
+
+/* a UF aberta no painel */
+.ufd { display: grid; gap: 20px; padding: 20px 24px; color: var(--u-ink); font: 400 13px/1.4 var(--font-text); }
+.ufd__head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.ufd__uf { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.ufd__meta { color: var(--u-muted); font-size: 12px; margin-top: 2px; }
+.ufd__chip { flex: none; height: 24px; padding: 0 10px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; background: var(--u-tint); }
+.ufd__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ufd__kpis > div { display: grid; gap: 6px; padding: 12px; border-radius: 10px; border: 1px solid var(--u-line); }
+.ufd__kpis span { color: var(--u-muted); font-size: 12px; }
+.ufd__kpis b { font: 500 20px/1 var(--font-mono); }
+.ufd__label { color: var(--u-muted); font-size: 12px; margin-bottom: 8px; }
+.ufd__chart svg { display: block; width: 100%; height: 120px; }
+.ufd__bars rect { fill: color-mix(in oklab, var(--u-ink) 22%, transparent); }
+.ufd__bars rect:last-child { fill: var(--p-accent); }
+.ufd__f { display: grid; grid-template-columns: 92px minmax(0, 1fr) 48px; align-items: center; gap: 10px; padding: 3px 0; }
+.ufd__f i { display: block; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--u-ink) 14%, transparent); position: relative; overflow: hidden; }
+.ufd__f i::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--k) * 100%); background: color-mix(in oklab, var(--u-ink) 55%, transparent); border-radius: 3px; }
+.ufd__f b { font: 500 12px/1 var(--font-mono); text-align: right; }
+.ufd__prov { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--u-line); color: var(--u-muted); font-size: 12px; }
+.ufd__btn { flex: none; height: 30px; padding: 0 12px; border-radius: 8px; display: inline-flex; align-items: center; background: var(--u-ink); color: var(--u-bg); font-weight: 500; }
+@media (max-width: 639px) {
+  .ufd { padding: 16px; gap: 16px; }
+  .ufd__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ufd__kpis > div:nth-child(3) { display: none; }
+  .ufd__chip { display: none; }
+}
+
+/* ------------------------------------------------------------------ cards (um --p-h por grupo) */
+#recursos .panel { --p-h: 336px; }
+#recursos .dg { position: absolute; inset: 0; }
+
+
+/* ------------------------------------------------------------------ API: três fatos em linhas simples */
+.api-facts { list-style: none; padding: 0; display: grid; gap: var(--s-2); font-size: var(--t-body); }
+.api-facts code { font: 400 15px/1.5 var(--font-mono); }
+#fontes .frame .dg { position: absolute; inset: 0; }
+#fontes .frame { min-height: 420px; }
+
+/* ------------------------------------------------------------------ o mapa no cartão do menu */
+.menu-map { display: grid; place-items: center; background: var(--g-alt); }
+.menu-map__svg { width: auto; height: 86%; }
+#api .frame { min-height: 560px; }
+@media (max-width: 639px) { #api .frame { min-height: 360px; } }
+
+/* o subtítulo do hero é texto de leitura: tinta, não cinza (7:1) */
+.hero--centred .hero__lead { color: var(--ink); }
+@media (max-width: 639px) {
+  .ufd__perfil { display: none; }
+  #recursos .panel { --p-h: 180px; }
+}
+@media (max-width: 639px) {
+  .ufd__prov { display: none; }
+  #recursos .panel { --p-h: 156px; }
+  #proveniencia { min-height: 100lvh; }
+}

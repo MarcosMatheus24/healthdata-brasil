@@ -31,7 +31,7 @@ export function BarRanking({
             }`}
           >
             <span
-              className={`mono flex h-6 w-6 items-center justify-center rounded-md text-[0.65rem] font-medium transition-colors ${
+              className={`mono flex h-6 w-6 items-center justify-center rounded-md text-[13px] font-medium transition-colors ${
                 i < 3 ? "bg-ink text-canvas" : "bg-canvas-deep text-ink-mute"
               }`}
             >
@@ -42,14 +42,14 @@ export function BarRanking({
                 <span className={`truncate text-[0.86rem] ${ativo ? "font-semibold text-accent" : "font-medium text-ink"}`}>
                   {d.rotulo}
                 </span>
-                {d.sub && <span className="mono shrink-0 text-[0.65rem] text-ink-mute">{d.sub}</span>}
+                {d.sub && <span className="mono shrink-0 text-[13px] text-ink-mute">{d.sub}</span>}
               </div>
               <div className="mt-1.5 h-[6px] w-full overflow-hidden rounded-full bg-canvas-deep">
                 <div
                   className={`bar-grow h-full rounded-full transition-[width] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     ativo
-                      ? "bg-gradient-to-r from-accent/70 to-accent"
-                      : "bg-gradient-to-r from-brand-bright/70 to-brand group-hover:to-brand-bright"
+                      ? "bg-accent"
+                      : "bg-ink/30 group-hover:bg-ink/50"
                   }`}
                   style={{ width: `${Math.max(2, (d.valor / max) * 100)}%`, ["--i" as string]: i }}
                 />
@@ -57,7 +57,7 @@ export function BarRanking({
             </div>
             <span className="mono text-right text-[0.8rem] font-medium tabular-nums text-ink">
               {formatar(d.valor)}
-              <span className="ml-1 text-[0.6rem] font-normal text-ink-mute">{unidade}</span>
+              <span className="ml-1 text-[13px] font-normal text-ink-mute">{unidade}</span>
             </span>
           </li>
         );
@@ -118,7 +118,7 @@ export function SerieMensal({
 
   if (!dados.length) {
     return (
-      <p className="mono py-10 text-center text-[0.72rem] uppercase tracking-[0.14em] text-ink-mute">
+      <p className="mono py-10 text-center text-[13px] text-ink-mute">
         Sem série temporal na amostra
       </p>
     );
@@ -246,17 +246,17 @@ export function BarrasAno({ dados }: { dados: { ano: string; valor: number }[] }
     <div className="flex h-40 items-end gap-2">
       {dados.map((d, i) => (
         <div key={d.ano} className="group flex flex-1 flex-col items-center gap-2">
-          <span className="mono translate-y-1 text-[0.65rem] text-ink-mute opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          <span className="mono translate-y-1 text-[13px] text-ink-mute opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
             {compacto(d.valor)}
           </span>
           <div className="relative flex w-full flex-1 items-end">
             <div
-              className="bar-grow-y w-full rounded-t-md bg-gradient-to-t from-brand to-brand-bright transition-[height,filter] duration-500 group-hover:brightness-110"
+              className="bar-grow-y w-full rounded-t-md bg-ink/30 transition-[height,background-color] duration-500 group-hover:bg-ink/50"
               style={{ height: `${Math.max(3, (d.valor / max) * 100)}%`, ["--i" as string]: i }}
               title={`${d.ano}: ${int(d.valor)}`}
             />
           </div>
-          <span className="mono text-[0.65rem] text-ink-mute">{d.ano.slice(2)}</span>
+          <span className="mono text-[13px] text-ink-mute">{d.ano.slice(2)}</span>
         </div>
       ))}
     </div>
@@ -312,7 +312,7 @@ export function Distribuicao({
               <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: cores[i % cores.length] }} />
               <span className="truncate text-ink-soft">{d.categoria}</span>
             </span>
-            <span className="mono shrink-0 text-[0.72rem] font-medium text-ink">
+            <span className="mono shrink-0 text-[13px] font-medium text-ink">
               {((d.contagem / total) * 100).toFixed(1).replace(".", ",")}%
             </span>
           </li>

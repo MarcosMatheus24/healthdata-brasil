@@ -174,7 +174,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
               value={ano}
               disabled={!disponivel}
               onChange={(e) => setAno(Number(e.target.value))}
-              className="mono border border-line-strong px-3 py-1.5 text-[0.78rem] transition-colors hover:border-brand focus:border-brand focus:outline-none"
+              className="mono border border-line-strong px-3 py-1.5 text-[13px] transition-colors hover:border-brand focus:border-brand focus:outline-none"
             >
               {anos.length ? (
                 anos.map((a) => (
@@ -197,7 +197,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
               value={uf}
               disabled={!disponivel}
               onChange={(e) => setUf(e.target.value)}
-              className="mono border border-line-strong px-3 py-1.5 text-[0.78rem] transition-colors hover:border-brand focus:border-brand focus:outline-none"
+              className="mono border border-line-strong px-3 py-1.5 text-[13px] transition-colors hover:border-brand focus:border-brand focus:outline-none"
             >
               <option value="BR">Brasil (todas as UFs)</option>
               {[...ufs]
@@ -222,7 +222,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
                 type="button"
                 aria-pressed={metrica === m}
                 onClick={() => setMetrica(m)}
-                className={`mono relative z-10 rounded-full px-3 py-1 text-[0.68rem] uppercase tracking-[0.1em] transition-colors duration-300 ${
+                className={`mono relative z-10 rounded-full px-3 py-1 text-[13px] transition-colors duration-300 ${
                   metrica === m ? "text-canvas" : "text-ink-mute hover:text-ink"
                 }`}
               >
@@ -233,7 +233,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
 
           <div className="ml-auto flex items-center gap-3">
             {carregando && (
-              <span className="swap-in mono flex items-center gap-2 rounded-full bg-accent-wash px-2.5 py-1 text-[0.68rem] uppercase tracking-[0.12em] text-accent">
+              <span className="swap-in mono flex items-center gap-2 rounded-full bg-accent-wash px-2.5 py-1 text-[13px] text-accent">
                 <span className="h-3 w-3 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
                 consultando API
               </span>
@@ -241,7 +241,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             <a
               href={disponivel ? csvHref : undefined}
               aria-disabled={!disponivel}
-              className={`btn btn-ghost px-3 py-1.5 text-[0.74rem] ${disponivel ? "" : "pointer-events-none opacity-40"}`}
+              className={`btn btn--secondary px-3 py-1.5 text-[13px] ${disponivel ? "" : "pointer-events-none opacity-40"}`}
             >
               <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
                 <path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -261,7 +261,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             <button
               type="button"
               onClick={() => void buscar(agravo, uf, ano)}
-              className="mono rounded-lg border border-danger/40 px-3 py-1.5 text-[0.65rem] uppercase tracking-[0.12em] text-danger transition-colors hover:bg-danger hover:text-white"
+              className="mono rounded-lg border border-danger/40 px-3 py-1.5 text-[13px] text-danger transition-colors hover:bg-danger hover:text-white"
             >
               Tentar novamente
             </button>
@@ -270,7 +270,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
 
         {/* definição de caso do agravo — sempre visível */}
         <div key={`def-${agravo}`} className="swap-in mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[0.78rem] font-medium">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[13px] font-medium">
             <span className="h-2 w-2 rounded-full" style={{ background: def.cor }} />
             {def.nomeCompleto}
           </span>
@@ -284,7 +284,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
         ) : (
         <div key={`dados-${agravo}`} className="swap-in">
         {/* ------------------------------------------------------------- KPIs */}
-        <div className={`hairline-grid grid gap-px bg-line transition-opacity duration-300 sm:grid-cols-2 lg:grid-cols-4 ${carregando ? "opacity-60" : ""}`} data-reveal-stagger>
+        <div className={`hairline-grid grid gap-px bg-line transition-opacity duration-300 sm:grid-cols-2 lg:grid-cols-4 ${carregando ? "opacity-60" : ""}`}>
           <Stat
             rotulo={`${def.nome} · ${def.unidadeContagem} ${def.metodoColeta === "censo" ? "" : "estimados"} · ${selecionada ? selecionada.ufSigla : "Brasil"}`}
             valor={compacto(selecionada ? selecionada.notificacoesEstimadas : resumo.notificacoes)}
@@ -315,7 +315,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
 
         {/* ------------------------------------------------------------- gráficos */}
         <div className="mt-10 grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-          <section aria-labelledby="ranking" className="card p-6" data-reveal>
+          <section aria-labelledby="ranking" className="box p-6">
             <div className="flex items-baseline justify-between">
               <h2 id="ranking" className="font-display text-xl">
                 {metrica === "taxa" ? "Taxa por 100 mil hab." : `${def.nome} · valores absolutos`}
@@ -331,7 +331,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
                 maxItens={10}
               />
             </div>
-            <p className="mt-4 text-[0.7rem] leading-relaxed text-ink-mute">
+            <p className="mt-4 text-[13px] leading-relaxed text-ink-mute">
               Ranking descritivo do recorte. Não é classificação de risco e não mede qualidade
               assistencial.
               {suprimidas > 0 &&
@@ -339,7 +339,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             </p>
           </section>
 
-          <section aria-labelledby="serie" className="card p-6" data-reveal style={{ ["--d" as string]: 120 }}>
+          <section aria-labelledby="serie" className="box p-6">
             <div className="flex items-baseline justify-between">
               <h2 id="serie" className="font-display text-xl">
                 Série mensal {selecionada ? `· ${selecionada.ufSigla}` : "· Brasil"}
@@ -351,7 +351,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
                 <SerieMensal dados={dados.serieMensal} altura={420} largura={760} />
               ) : (
                 <div className="flex h-[420px] items-center justify-center rounded-xl border border-dashed border-line-strong">
-                  <p className="mono text-[0.65rem] uppercase tracking-[0.14em] text-ink-mute">
+                  <p className="mono text-[13px] text-ink-mute">
                     sem série no recorte
                   </p>
                 </div>
@@ -370,7 +370,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
 
         {/* ------------------------------------------------------------- perfis */}
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
-          <section className="card card-hover p-6" data-reveal>
+          <section className="box box-link p-6">
             <h2 className="font-display text-xl">{def.rotulosPerfil.classificacao}</h2>
             <p className="kicker mt-1">
               {agravo === "srag"
@@ -385,7 +385,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
               />
             </div>
           </section>
-          <section className="card card-hover p-6" data-reveal style={{ ["--d" as string]: 120 }}>
+          <section className="box box-link p-6">
             <h2 className="font-display text-xl">Faixa etária</h2>
             <p className="kicker mt-1">
               {agravo === "srag"
@@ -404,13 +404,13 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
         </div>
 
         {/* ------------------------------------------------------------- tabela */}
-        <section className="mt-16" data-reveal>
+        <section className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-xl">Tabela por unidade da federação</h2>
               <p className="kicker mt-1">Códigos IBGE · população de referência · cobertura amostral</p>
             </div>
-            <a href={csvHref} className="mono text-[0.65rem] uppercase tracking-[0.12em] text-brand link-underline">
+            <a href={csvHref} className="mono text-[13px] text-brand link-underline">
               Baixar CSV com proveniência →
             </a>
           </div>
@@ -418,7 +418,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
           <div className="table-shell mt-5 overflow-x-auto border border-line">
             <table className="w-full min-w-[760px] border-collapse text-[0.8rem]">
               <thead>
-                <tr className="border-b border-line bg-canvas-deep text-left text-[0.72rem] uppercase tracking-[0.06em] text-ink-soft">
+                <tr className="border-b border-line bg-canvas-deep text-left text-[13px] text-ink-soft">
                   <th className="px-4 py-2.5 font-medium">UF</th>
                   <th className="px-4 py-2.5 font-medium">IBGE</th>
                   <th className="px-4 py-2.5 text-right font-medium">População</th>
@@ -443,13 +443,13 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
                         className="text-left font-medium transition-colors hover:text-brand"
                         title={`Filtrar por ${l.ufNome}`}
                       >
-                        {l.ufNome} <span className="mono text-[0.68rem] text-ink-mute">{l.ufSigla}</span>
+                        {l.ufNome} <span className="mono text-[13px] text-ink-mute">{l.ufSigla}</span>
                       </button>
                     </td>
-                    <td className="mono px-4 py-2.5 text-[0.7rem] text-ink-mute">{l.ufCodigo}</td>
+                    <td className="mono px-4 py-2.5 text-[13px] text-ink-mute">{l.ufCodigo}</td>
                     <td className="mono px-4 py-2.5 text-right">{int(l.populacao)}</td>
                     {l.suprimido ? (
-                      <td colSpan={2} className="mono px-4 py-2.5 text-right text-[0.68rem] uppercase tracking-[0.08em] text-ink-mute" title="Menos de 5 registros na amostra: suprimido (LGPD)">
+                      <td colSpan={2} className="mono px-4 py-2.5 text-right text-[13px] text-ink-mute" title="Menos de 5 registros na amostra: suprimido (LGPD)">
                         suprimido · &lt; 5
                       </td>
                     ) : (
@@ -478,7 +478,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             <Badge tone="alerta">
               {dados.proveniencia.fracaoAmostral >= 0.999 ? "coleta censitária" : "estimativas por amostragem"}
             </Badge>
-            <Link href="/metodologia" className="mono text-[0.68rem] uppercase tracking-[0.12em] text-ink-mute link-underline">
+            <Link href="/metodologia" className="mono text-[13px] text-ink-mute link-underline">
               entenda o cálculo
             </Link>
           </div>

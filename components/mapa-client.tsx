@@ -102,7 +102,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
 
   return (
     <div className="wrap py-10">
-      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-line bg-surface/80 px-4 py-3 shadow-[0_1px_3px_rgb(11_19_36/0.04)] backdrop-blur" data-reveal>
+      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-line bg-surface/80 px-4 py-3 shadow-[0_1px_3px_rgb(11_19_36/0.04)] backdrop-blur">
         <AgravoSelector valor={agravo} onChange={trocarAgravo} estados={estados} className="w-full xl:w-auto" />
         <div className="flex items-center gap-2">
           <label htmlFor="ano-mapa" className="kicker">
@@ -113,7 +113,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
             value={ano}
             disabled={!disponivel}
             onChange={(e) => setAno(Number(e.target.value))}
-            className="mono border border-line-strong px-3 py-1.5 text-[0.78rem] transition-colors hover:border-brand focus:border-brand focus:outline-none"
+            className="mono border border-line-strong px-3 py-1.5 text-[13px] transition-colors hover:border-brand focus:border-brand focus:outline-none"
           >
             {anos.length ? (
               anos.map((a) => (
@@ -139,7 +139,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
               type="button"
               aria-pressed={metrica === m}
               onClick={() => setMetrica(m)}
-              className={`mono relative z-10 rounded-full px-3 py-1 text-center text-[0.68rem] uppercase tracking-[0.1em] transition-colors duration-300 ${
+              className={`mono relative z-10 rounded-full px-3 py-1 text-center text-[13px] transition-colors duration-300 ${
                 metrica === m ? "text-canvas" : "text-ink-mute hover:text-ink"
               }`}
             >
@@ -149,7 +149,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
         </div>
 
         {carregando && (
-          <span className="swap-in mono flex items-center gap-2 rounded-full bg-accent-wash px-2.5 py-1 text-[0.68rem] uppercase tracking-[0.12em] text-accent">
+          <span className="swap-in mono flex items-center gap-2 rounded-full bg-accent-wash px-2.5 py-1 text-[13px] text-accent">
             <span className="h-3 w-3 animate-spin rounded-full border-2 border-accent/30 border-t-accent" />
             atualizando
           </span>
@@ -175,7 +175,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
       />
 
       <div className="mt-12 grid gap-8 lg:grid-cols-2">
-        <section className="card card-hover p-6" data-reveal>
+        <section className="box box-link p-6">
           <h2 className="font-display text-xl">Qualidade da associação territorial</h2>
           <p className="kicker mt-1">Código IBGE como chave — nunca o nome do município</p>
 
@@ -200,14 +200,14 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
             </div>
           </dl>
 
-          <p className="mt-5 border-l-2 border-line-strong pl-4 text-[0.72rem] leading-relaxed text-ink-mute">
+          <p className="mt-5 border-l-2 border-line-strong pl-4 text-[13px] leading-relaxed text-ink-mute">
             UF sem dado não é UF sem caso: significa que a amostra sistemática não capturou
             registros daquele território no recorte. A ausência é exibida com hachura, nunca como
             zero.
           </p>
         </section>
 
-        <section className="card card-hover p-6" data-reveal style={{ ["--d" as string]: 120 }}>
+        <section className="box box-link p-6">
           <h2 className="font-display text-xl">
             {selecionado ? `Municípios mais frequentes · ${selecionado}` : "Alternativa tabular"}
           </h2>
@@ -216,18 +216,18 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
           </p>
 
           {selecionado && municipios.length ? (
-            <ul key={selecionado} className="mt-5 divide-y divide-line" data-reveal-stagger>
+            <ul key={selecionado} className="mt-5 divide-y divide-line">
               {municipios.slice(0, 8).map((m) => (
                 <li key={m.codigo} className="flex items-baseline justify-between gap-3 py-2 text-[0.82rem]">
                   <span className="truncate text-ink-soft">{m.nome ?? m.codigo}</span>
-                  <span className="mono shrink-0 text-[0.72rem] text-ink-mute">
+                  <span className="mono shrink-0 text-[13px] text-ink-mute">
                     {m.codigo} · {int(m.amostra)} · est. {int(m.estimado)}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <table className="mt-5 w-full text-[0.78rem]">
+            <table className="mt-5 w-full text-[13px]">
               <thead>
                 <tr className="border-b border-line text-left">
                   <th className="py-2 font-medium">UF</th>
@@ -243,7 +243,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
                   .map((l) => (
                     <tr key={l.ufSigla} className="border-b border-line/60 last:border-0">
                       <td className="py-2">{l.ufNome}</td>
-                      <td className="mono py-2 text-[0.68rem] text-ink-mute">{l.ufCodigo}</td>
+                      <td className="mono py-2 text-[13px] text-ink-mute">{l.ufCodigo}</td>
                       <td className="mono py-2 text-right">{l.suprimido ? "< 5" : int(l.notificacoesEstimadas)}</td>
                       <td className="mono py-2 text-right">{taxa(l.taxaPor100Mil)}</td>
                     </tr>
@@ -257,7 +257,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
       </>
       )}
 
-      <div className="mt-10" data-reveal>
+      <div className="mt-10">
         <ProvenanceBar
           fonte={`Malha e territórios: IBGE · Indicadores: MS Dados Abertos (${def.sistema})`}
           periodo={String(ano)}

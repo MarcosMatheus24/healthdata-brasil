@@ -4,66 +4,10 @@ import { AGRAVOS, type AgravoId } from "@/lib/agravos";
 import { useEffect, useMemo, useState } from "react";
 import type { LinhaIndicador, UF } from "@/lib/types";
 import { int, pct, taxa } from "@/lib/format";
-
-type GeoFeature = {
-  properties: { codarea: string };
-  geometry: { type: string; coordinates: number[][][] | number[][][][] };
-};
+import { corSequencial, criarProjecao, pathDeFeature, type GeoFeature } from "@/lib/geo";
 
 const W = 720;
 const H = 720;
-
-/** Projeção de Mercator normalizada para o bounding box do Brasil. */
-function criarProjecao(features: GeoFeature[]) {
-  let minLon = Infinity;
-  let maxLon = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  // Mercator em "graus equivalentes": sem essa conversão, o eixo y fica em
-  // radianos (~0,7) e a escala calculada a partir da longitude (~41°) achata o mapa.
-  const merc = (lat: number) =>
-    (Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI;
-
-  for (const f of features) {
-    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-    for (const poly of polys as number[][][][]) {
-      for (const ring of poly) {
-        for (const [lon, lat] of ring) {
-          if (lon < minLon) minLon = lon;
-          if (lon > maxLon) maxLon = lon;
-          const y = merc(lat);
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-  }
-
-  const pad = 16;
-  const scale = Math.min((W - pad * 2) / (maxLon - minLon), (H - pad * 2) / (maxY - minY));
-  const offX = (W - (maxLon - minLon) * scale) / 2;
-  const offY = (H - (maxY - minY) * scale) / 2;
-
-  return (lon: number, lat: number): [number, number] => [
-    offX + (lon - minLon) * scale,
-    H - (offY + (merc(lat) - minY) * scale),
-  ];
-}
-
-function pathDeFeature(f: GeoFeature, proj: (lon: number, lat: number) => [number, number]) {
-  const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
-  const partes: string[] = [];
-  for (const poly of polys as number[][][][]) {
-    for (const ring of poly) {
-      ring.forEach(([lon, lat], i) => {
-        const [x, y] = proj(lon, lat);
-        partes.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
-      });
-      partes.push("Z");
-    }
-  }
-  return partes.join(" ");
-}
 
 export function MapaBrasil({
   ufs,
@@ -117,25 +61,7 @@ export function MapaBrasil({
     }));
   }, [geo]);
 
-  const cor = (valor: number) => {
-    const t = Math.min(1, Math.max(0, valor / max));
-    // rampa sequencial de um só matiz (névoa → cobalto); nunca vermelho de "risco"
-    const stops = [
-      [232, 236, 246],
-      [201, 211, 245],
-      [152, 172, 241],
-      [98, 126, 236],
-      [50, 82, 216],
-      [22, 42, 148],
-    ];
-    const pos = t * (stops.length - 1);
-    const i = Math.floor(pos);
-    const f2 = pos - i;
-    const a = stops[i];
-    const b = stops[Math.min(stops.length - 1, i + 1)];
-    const rgb = a.map((c, k) => Math.round(c + (b[k] - c) * f2));
-    return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
-  };
+  const cor = (valor: number) => corSequencial(valor / max);
 
   const ativo = hover ?? selecionado;
   const linhaAtiva = ativo ? linhas.find((l) => l.ufSigla === ativo) : null;
@@ -145,12 +71,11 @@ export function MapaBrasil({
       <div className="relative">
         {!geo && (
           <div className="relative flex h-[420px] flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border border-dashed border-line-strong">
-            <div className="scanline absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-brand/10 to-transparent" />
             <div className="w-48 space-y-2">
               <div className="skeleton h-2 w-full" />
               <div className="skeleton h-2 w-2/3" />
             </div>
-            <p className="mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-mute">
+            <p className="mono text-[13px] text-ink-mute">
               Carregando malha do IBGE…
             </p>
           </div>
@@ -231,29 +156,29 @@ export function MapaBrasil({
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="mono text-[0.65rem] uppercase tracking-[0.14em] text-ink-mute">0</span>
+            <span className="mono text-[13px] text-ink-mute">0</span>
             <div className="flex h-2.5 w-44 overflow-hidden rounded-full">
               {Array.from({ length: 24 }).map((_, i) => (
                 <span key={i} className="h-full flex-1" style={{ background: cor((i / 23) * max) }} />
               ))}
             </div>
-            <span className="mono text-[0.65rem] uppercase tracking-[0.14em] text-ink-mute">
+            <span className="mono text-[13px] text-ink-mute">
               {metrica === "taxa" ? `${taxa(max)} /100 mil` : `${int(max)} ${def.metodoColeta === "censo" ? "casos" : "est."}`}
             </span>
           </div>
-          <span className="mono flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.14em] text-ink-mute">
+          <span className="mono flex items-center gap-2 text-[13px] text-ink-mute">
             <span className="inline-block h-2 w-4 border border-line-strong" style={{ background: "repeating-linear-gradient(45deg, var(--color-line-strong) 0 1px, transparent 1px 4px)" }} />
             sem dados
           </span>
         </div>
       </div>
 
-      <div className="card p-6 lg:sticky lg:top-24 lg:self-start">
+      <div className="box p-6 lg:sticky lg:top-24 lg:self-start">
         {linhaAtiva ? (
           <div key={linhaAtiva.ufSigla} className="swap-in">
             <p className="kicker">{linhaAtiva.regiao ?? "Brasil"}</p>
             <h3 className="mt-1 font-display text-[2rem] leading-none">{linhaAtiva.ufNome}</h3>
-            <p className="mono mt-1 text-[0.65rem] uppercase tracking-[0.14em] text-ink-mute">
+            <p className="mono mt-1 text-[13px] text-ink-mute">
               IBGE {linhaAtiva.ufCodigo} · {linhaAtiva.ufSigla}
             </p>
 
@@ -280,14 +205,14 @@ export function MapaBrasil({
               </div>
             </dl>
 
-            <p className="mt-5 text-[0.72rem] leading-relaxed text-ink-mute">
+            <p className="mt-5 text-[13px] leading-relaxed text-ink-mute">
               População de referência: {int(linhaAtiva.populacao)} habitantes ({linhaAtiva.populacaoAno}).
               Estimativa obtida por amostragem sistemática; não é contagem censitária do período.
             </p>
             <button
               type="button"
               onClick={() => onSelecionar(null)}
-              className="mono mt-4 text-[0.68rem] uppercase tracking-[0.14em] text-brand link-underline"
+              className="mono mt-4 text-[13px] text-brand link-underline"
             >
               Limpar seleção
             </button>
@@ -309,9 +234,9 @@ export function MapaBrasil({
                       onClick={() => onSelecionar(l.ufSigla)}
                       className="flex w-full items-baseline gap-3 py-1.5 text-left hover:text-brand"
                     >
-                      <span className="mono text-[0.68rem] text-ink-mute">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="mono text-[13px] text-ink-mute">{String(i + 1).padStart(2, "0")}</span>
                       <span className="text-[0.82rem]">{l.ufNome}</span>
-                      <span className="mono ml-auto text-[0.72rem]">
+                      <span className="mono ml-auto text-[13px]">
                         {l.suprimido ? "< 5" : metrica === "taxa" ? `${taxa(l.taxaPor100Mil ?? 0)} /100k` : int(l.notificacoesEstimadas)}
                       </span>
                     </button>
@@ -319,7 +244,7 @@ export function MapaBrasil({
                 ))}
               </ul>
             </div>
-            <p className="mt-4 border-l-2 border-line-strong pl-3 text-[0.72rem] leading-relaxed text-ink-mute">
+            <p className="mt-4 border-l-2 border-line-strong pl-3 text-[13px] leading-relaxed text-ink-mute">
               A associação entre notificação e território usa o código IBGE de residência
               (<span className="mono">co_mun_res</span>), com fallback para o município de notificação
               quando o campo está vazio. O nome do município nunca é usado como chave.

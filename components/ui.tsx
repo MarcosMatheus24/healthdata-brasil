@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { AnimatedNumber } from "@/components/animated-number";
 
+/** Rótulo curto acima de um título: 13px, peso 500, em caixa de frase (sem número nem traço). */
 export function SectionLabel({
-  numero,
   children,
   className = "",
 }: {
@@ -10,17 +10,7 @@ export function SectionLabel({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <div className={`flex items-center gap-3 ${className}`} data-reveal="left">
-      {numero && (
-        <span className="mono inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-accent/30 bg-accent-wash px-1.5 text-[0.68rem] font-medium tracking-[0.08em] text-accent">
-          {numero}
-        </span>
-      )}
-      <span className="h-px w-10 bg-gradient-to-r from-line-strong to-transparent" />
-      <span className="kicker">{children}</span>
-    </div>
-  );
+  return <p className={`kicker ${className}`}>{children}</p>;
 }
 
 export function Stat({
@@ -37,62 +27,19 @@ export function Stat({
   destaque?: boolean;
 }) {
   return (
-    <div
-      className={`group relative flex min-h-[11.5rem] flex-col justify-between gap-5 overflow-hidden p-6 transition-colors duration-300 ${
-        destaque
-          ? "bg-brand text-on-brand"
-          : "bg-surface hover:bg-canvas"
-      }`}
-    >
-      {destaque && (
-        <>
-          <span
-            aria-hidden
-            className="aurora -right-16 -top-20 h-56 w-56 bg-brand-bright"
-            style={{ opacity: 0.9, filter: "blur(50px)" }}
-          />
-          <span
-            aria-hidden
-            className="aurora -bottom-24 left-0 h-48 w-48 bg-[#9b7bff]"
-            style={{ opacity: 0.55, filter: "blur(60px)", animationDelay: "-6s" }}
-          />
-        </>
-      )}
-      {!destaque && (
-        <span
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-brand to-accent transition-transform duration-500 ease-out group-hover:scale-x-100"
-        />
-      )}
-
-      <p
-        className={`relative mono text-[0.68rem] font-medium uppercase leading-relaxed tracking-[0.12em] ${
-          destaque ? "text-white/75" : "text-ink-mute"
-        }`}
-      >
-        {rotulo}
-      </p>
-      <div className="relative">
-        <p
-          className={`font-display text-[2.5rem] font-semibold leading-none tracking-[-0.04em] ${
-            destaque ? "text-white" : "text-ink"
-          }`}
-        >
+    <div className={`flex min-h-[11.5rem] flex-col justify-between gap-5 p-6 ${destaque ? "bg-ink text-canvas" : "bg-surface"}`}>
+      <p className={`text-[13px] font-medium leading-relaxed ${destaque ? "text-canvas/75" : "text-ink-mute"}`}>{rotulo}</p>
+      <div>
+        <p className="font-display text-[2.5rem] font-medium leading-none tracking-[-0.03em]">
           {typeof valor === "string" ? <AnimatedNumber value={valor} /> : valor}
           {unidade && (
-            <span
-              className={`ml-1.5 font-sans text-[0.8rem] font-normal tracking-normal ${
-                destaque ? "text-white/70" : "text-ink-mute"
-              }`}
-            >
+            <span className={`ml-1.5 font-sans text-[1rem] font-normal tracking-normal ${destaque ? "text-canvas/70" : "text-ink-mute"}`}>
               {unidade}
             </span>
           )}
         </p>
         {nota && (
-          <p className={`mt-3 text-[0.76rem] leading-snug ${destaque ? "text-white/75" : "text-ink-mute"}`}>
-            {nota}
-          </p>
+          <p className={`mt-3 text-[14px] leading-snug ${destaque ? "text-canvas/75" : "text-ink-mute"}`}>{nota}</p>
         )}
       </div>
     </div>
@@ -118,14 +65,13 @@ export function ProvenanceBar({
     ...(coleta ? [{ k: "Coleta", v: coleta }] : []),
   ];
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-dashed border-line-strong bg-surface/60 px-4 py-3 md:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-[var(--r-md)] border border-line bg-surface px-4 py-3 md:grid-cols-4">
       {itens.map((i) => (
         <div key={i.k}>
-          <dt className="mono flex items-center gap-1.5 text-[0.65rem] uppercase tracking-[0.14em] text-ink-mute">
-            <span className="h-1 w-1 rounded-full bg-brand" />
-            {i.k}
+          <dt className="mono flex items-center gap-1.5 text-[13px] text-ink-mute">
+                        {i.k}
           </dt>
-          <dd className="mono mt-1 text-[0.72rem] leading-snug text-ink-soft">{i.v}</dd>
+          <dd className="mono mt-1 text-[13px] leading-snug text-ink-soft">{i.v}</dd>
         </div>
       ))}
     </dl>
@@ -148,7 +94,7 @@ export function Badge({
   };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.65rem] font-medium uppercase tracking-[0.1em] transition-colors duration-300 ${tons[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[13px] font-medium transition-colors duration-300 ${tons[tone]}`}
     >
       {children}
     </span>
@@ -162,8 +108,8 @@ export function Aviso({ children }: { children: ReactNode }) {
         <path d="M10 2.5 18 17H2L10 2.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
         <path d="M10 8v4M10 14.5v.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
-      <p className="text-[0.82rem] leading-relaxed text-ink-soft">
-        <span className="mono mr-2 text-[0.65rem] font-medium uppercase tracking-[0.14em] text-accent">
+      <p className="text-[1rem] leading-relaxed text-ink-soft">
+        <span className="mono mr-2 text-[13px] font-medium text-accent">
           Atenção
         </span>
         {children}
@@ -174,7 +120,7 @@ export function Aviso({ children }: { children: ReactNode }) {
 
 export function NotaMetodologica({ children }: { children: ReactNode }) {
   return (
-    <p className="relative pl-5 text-[0.8rem] leading-relaxed text-ink-soft before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-full before:bg-gradient-to-b before:from-brand before:to-accent">
+    <p className="border-l-2 border-line-strong pl-5 text-[1rem] leading-relaxed text-ink-soft">
       {children}
     </p>
   );
