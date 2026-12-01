@@ -269,8 +269,9 @@ export const NORMALIZADORES = {
 const DIMENSOES = ["classificacao", "evolucao", "uti", "hospitalizacao", "vacinaGripe", "sexo", "faixaEtaria"];
 
 export class Contagem {
-  constructor({ anoMinimo = 2019 } = {}) {
+  constructor({ anoMinimo = 2019, anoMaximo = Infinity } = {}) {
     this.anoMinimo = anoMinimo;
+    this.anoMaximo = anoMaximo;
     this.ufs = {};
     this.q = { lidos: 0, contados: 0, semUf: 0, semData: 0, foraDoPeriodo: 0, min: null, max: null };
   }
@@ -294,7 +295,7 @@ export class Contagem {
       return;
     }
     const ano = Number(n.data.slice(0, 4));
-    if (ano < this.anoMinimo) {
+    if (ano < this.anoMinimo || ano > this.anoMaximo) {
       this.q.foraDoPeriodo++;
       return;
     }
@@ -523,6 +524,40 @@ export async function inicioDoAno(base, rota, total, ano, campoAno = "nu_ano") {
     else lo = meio + 1;
   }
   return lo;
+}
+
+/**
+ * Maior posição que o servidor ainda devolve a tempo. Rotas sem total_registros
+ * e com latência crescente por offset (Dengue) cortam a conexão antes do fim dos
+ * dados; uma sonda que falha (502, timeout) ou volta vazia marca o limite.
+ * Devolve `alcance`: quantidade de registros alcançáveis a partir do offset 0.
+ */
+export async function medirAlcance(base, rota, { inicio = 1 << 20, timeoutMs = 60000, log = () => {} } = {}) {
+  const responde = async (i) => {
+    try {
+      const n = registrosDe(await obterJson(url(base, rota, "", `limit=1&offset=${i}`), { tentativas: 1, timeoutMs })).length;
+      log(`    offset ${i}: ${n ? "ok" : "vazio"}`);
+      return n > 0;
+    } catch (e) {
+      log(`    offset ${i}: falhou (${e?.message ?? e})`);
+      return false;
+    }
+  };
+  if (!(await responde(0))) throw new Error(`${rota}: a rota não responde nem no offset 0`);
+  let lo = 0;
+  let hi = inicio;
+  while (await responde(hi)) {
+    lo = hi;
+    hi *= 2;
+  }
+  // precisão de ~0,1% basta: o corte final é feito no 1º registro de um ano
+  const tolerancia = Math.max(1, Math.floor(lo / 1000));
+  while (hi - lo > tolerancia) {
+    const meio = Math.floor((lo + hi) / 2);
+    if (await responde(meio)) lo = meio;
+    else hi = meio;
+  }
+  return { alcance: lo + 1 };
 }
 
 /**
