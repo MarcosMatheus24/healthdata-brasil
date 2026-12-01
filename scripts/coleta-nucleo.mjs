@@ -11,7 +11,7 @@
  *
  * Desenho amostral
  *  - A API pagina por ÍNDICE DE PÁGINA (`offset` = número da página).
- *  - Nem toda rota informa `total_registros` (Dengue e Zika não informam).
+ *  - Nem toda rota informa `total_registros` (Zika não informa).
  *    Nesses casos o universo é medido por busca binária com `limit=1`: com uma
  *    página de 1 registro, `offset` vira o índice do registro, e o primeiro
  *    índice vazio é o total. São ~25 requisições leves.
@@ -139,14 +139,6 @@ const SRAG_CLASSI = {
 };
 const SRAG_EVOLUCAO = { 1: "Cura", 2: "Óbito por SRAG", 3: "Óbito por outras causas", 9: "Ignorado" };
 
-const DENGUE_CLASSI = {
-  5: "Descartado",
-  8: "Inconclusivo",
-  10: "Dengue",
-  11: "Dengue com sinais de alarme",
-  12: "Dengue grave",
-  13: "Chikungunya",
-};
 const ZIKA_CLASSI = { 0: "Sem classificação final", 1: "Confirmado", 2: "Descartado", 8: "Inconclusivo" };
 const SINAN_EVOLUCAO = {
   0: "Ignorado",
@@ -188,7 +180,7 @@ export function normalizarSrag(bruto) {
   };
 }
 
-/** SINAN (Dengue e Zika têm a mesma ficha-base). */
+/** SINAN (ficha-base comum dos agravos do SINAN, como o Zika). */
 function normalizarSinan(bruto, { descartado, classi: dicClassi }) {
   const r = minusculas(bruto);
   const classi = pick(r, ["classi_fin"]);
@@ -214,8 +206,6 @@ function normalizarSinan(bruto, { descartado, classi: dicClassi }) {
   };
 }
 
-/** Dengue: caso provável = toda notificação exceto descartada (classi_fin 5). */
-export const normalizarDengue = (r) => normalizarSinan(r, { descartado: 5, classi: DENGUE_CLASSI });
 
 /** Zika: caso provável = toda notificação exceto descartada (classi_fin 2). */
 export const normalizarZika = (r) => normalizarSinan(r, { descartado: 2, classi: ZIKA_CLASSI });
@@ -255,7 +245,6 @@ export function normalizarFebreAmarela(bruto) {
 
 export const NORMALIZADORES = {
   srag: normalizarSrag,
-  dengue: normalizarDengue,
   zika: normalizarZika,
   febreamarela: normalizarFebreAmarela,
 };
@@ -506,20 +495,6 @@ export async function medirUniverso(base, rota, qs = "") {
     else hi = meio;
   }
   return { total: hi, metodo: "busca binária" };
-}
-
-/** Primeiro índice cujo registro tem ano ≥ `ano` (rota ordenada por nu_ano). */
-export async function inicioDoAno(base, rota, total, ano, campoAno = "nu_ano") {
-  const anoEm = async (i) => num(registrosDe(await obterJson(url(base, rota, "", `limit=1&offset=${i}&campos=${campoAno}`)))[0]?.[campoAno]);
-  let lo = 0;
-  let hi = total - 1;
-  if ((await anoEm(hi)) < ano) return total;
-  while (lo < hi) {
-    const meio = Math.floor((lo + hi) / 2);
-    if ((await anoEm(meio)) >= ano) hi = meio;
-    else lo = meio + 1;
-  }
-  return lo;
 }
 
 /**

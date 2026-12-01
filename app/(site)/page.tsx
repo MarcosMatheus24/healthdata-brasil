@@ -202,7 +202,6 @@ export default async function Home() {
             <span class="ui-win__nav is-on"><span class="ui-win__hash">#</span>SRAG<em>${linhas.length}</em></span>
             <span class="ui-win__nav"><span class="ui-win__hash">#</span>Zika<em>${ufsZika.length}</em></span>
             <span class="ui-win__nav"><span class="ui-win__hash">#</span>Febre amarela<em>${ufsFebre.length}</em></span>
-            <span class="ui-win__nav"><span class="ui-win__hash">#</span>Dengue<em>0</em></span>
             <span class="ui-win__label">Ano</span>
             <span class="ui-win__nav is-on">${ano}</span>
             <span class="ui-win__nav">${ano - 1}</span>
@@ -315,7 +314,6 @@ export default async function Home() {
   const notify = `
             <div class="ui ui-notify" data-ui="notify">
               <ul class="ui-notify__list" data-notify-list>
-                <li class="ui-note">${ICO_X}<span class="ui-note__text"><span class="ui-note__title">Dengue: coleta falhou<time>27/11</time></span><span class="ui-note__body">Filtro por ano devolve 502</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Motivo</span></li>
                 <li class="ui-note">${ICO_OK}<span class="ui-note__text"><span class="ui-note__title">Zika: coleta concluída<time>27/11</time></span><span class="ui-note__body">${esc(int(zika.metodologia?.registrosColetados ?? 0))} registros, de 2019 a 2026</span></span></li>
                 <li class="ui-note">${ICO_OK}<span class="ui-note__text"><span class="ui-note__title">Febre amarela: concluída<time>27/11</time></span><span class="ui-note__body">${esc(int(febre.metodologia?.registrosColetados ?? 0))} casos humanos, de 1994 a 2026</span></span></li>
                 <li class="ui-note">${ICO_OK}<span class="ui-note__text"><span class="ui-note__title">SRAG: amostra concluída<time>26/11</time></span><span class="ui-note__body">${esc(int(meta.registrosColetados))} registros, 0 erros de página</span></span></li>
@@ -369,7 +367,7 @@ export default async function Home() {
       </div>
       <div class="grid">${card(
         "Avisa quando uma coleta falha",
-        "Cada doença é coletada à parte. A dengue falhou na API do Ministério e aparece como falha, nunca como zero.",
+        "Cada doença é coletada à parte. Se uma falhar na API do Ministério, ela aparece como falha, nunca como zero.",
         `<div class="panel" data-fx="silk-folds" data-fx-seed="47" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}'>
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 340px);--ay-sm:56px">${notify}
               </div></div>
@@ -492,10 +490,6 @@ export default async function Home() {
     [
       "Os números são oficiais?",
       "Não. São estimativas deste projeto a partir dos dados abertos do Ministério da Saúde. Não substituem boletins e não servem para decisão clínica.",
-    ],
-    [
-      "Por que a dengue aparece sem dados?",
-      "A rota de dengue não informa o total, o filtro por ano devolve 502 e a série começa em 2000. Os registros de 2019 em diante ficam fora de alcance.",
     ],
     [
       "O que quer dizer estimativa amostral?",

@@ -54,5 +54,4 @@ nada é gravado.
 - `offset` é o **índice do registro inicial**, não o número da página (a documentação diz
   página). O núcleo detecta o modo a cada coleta.
 - `campos=` faz o servidor estourar o tempo (502) — não use.
-- Zika e Dengue não informam `total_registros`; o universo é medido por busca binária.
-- Dengue: `nu_ano` devolve 502 e offsets profundos passam de 60 s → 2019+ inalcançável.
+- Zika não informa `total_registros`; o universo é medido por busca binária.

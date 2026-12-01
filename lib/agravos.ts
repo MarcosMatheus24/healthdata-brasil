@@ -10,7 +10,7 @@
  * Arquivo compartilhado entre servidor e cliente: não importe nada de Node aqui.
  */
 
-export const AGRAVO_IDS = ["srag", "dengue", "zika", "febreamarela"] as const;
+export const AGRAVO_IDS = ["srag", "zika", "febreamarela"] as const;
 export type AgravoId = (typeof AGRAVO_IDS)[number];
 
 export const AGRAVO_PADRAO: AgravoId = "srag";
@@ -93,31 +93,6 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       faixaEtaria: "Faixa etária",
     },
   },
-  dengue: {
-    id: "dengue",
-    nome: "Dengue",
-    nomeCompleto: "Dengue",
-    rotuloContagem: "Casos prováveis de dengue (notificações exceto descartadas)",
-    unidadeContagem: "casos prováveis",
-    rotuloObito: "Óbito por dengue",
-    definicao:
-      "Notificações do SINAN Dengue excluindo as descartadas (classi_fin = 5) — mesma definição de 'caso provável' usada nos boletins do Ministério da Saúde.",
-    sistema: "SINAN Dengue",
-    recurso: "/arboviroses/dengue",
-    metodoColeta: "amostragem",
-    anoInicial: 2019,
-    referenciaTemporal: "dt_sin_pri (primeiros sintomas), com fallback para dt_notific",
-    limitacoes: [
-      "Casos prováveis incluem notificações ainda em investigação.",
-      "Forte sazonalidade e atraso de digitação: o ano corrente costuma estar incompleto.",
-      "Óbitos em investigação (evolução 4) não entram na letalidade.",
-    ],
-    cor: "#e0612f",
-    rotulosPerfil: {
-      classificacao: "Classificação final",
-      faixaEtaria: "Faixa etária",
-    },
-  },
   febreamarela: {
     id: "febreamarela",
     nome: "Febre amarela",
@@ -152,7 +127,7 @@ export function ehAgravo(valor: unknown): valor is AgravoId {
   return typeof valor === "string" && (AGRAVO_IDS as readonly string[]).includes(valor);
 }
 
-/** Normaliza o parâmetro de URL: aceita "COVID-19", "covid", "Dengue"… */
+/** Normaliza o parâmetro de URL: aceita "COVID-19", "covid", "Zika vírus"… */
 export function lerAgravo(valor: string | null | undefined): AgravoId | null {
   if (!valor) return AGRAVO_PADRAO;
   const v = valor.toLowerCase().replace(/[^a-z0-9]/g, "");

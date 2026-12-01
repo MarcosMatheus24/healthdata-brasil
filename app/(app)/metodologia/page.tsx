@@ -188,8 +188,8 @@ export default async function MetodologiaPage() {
           </div>
           <div className="mt-6">
             <NotaMetodologica>
-              Dengue e Zika usam a definição de “caso provável” dos boletins de arboviroses do
-              Ministério da Saúde (notificações exceto descartadas). Como essas rotas não informam o
+              Zika usa a definição de “caso provável” dos boletins de arboviroses do
+              Ministério da Saúde (notificações exceto descartadas). Como essa rota não informa o
               total de registros, o universo é medido por busca binária de páginas e a amostra é
               estratificada por ano. Febre amarela é coletada inteira (censo): são casos humanos
               confirmados, localizados pelo local provável de infecção. A regra de supressão

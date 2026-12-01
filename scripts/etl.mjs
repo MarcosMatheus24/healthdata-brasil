@@ -5,7 +5,6 @@
  * Fontes oficiais:
  *  1. API de Dados Abertos do Ministério da Saúde (DEMAS/SVSA)
  *     - SRAG ............ GET /vigilancia-e-meio-ambiente/srag-2019-2026        (SIVEP-Gripe)
- *     - Dengue .......... GET /arboviroses/dengue                               (SINAN)
  *     - Zika ............ GET /arboviroses/zikavirus                            (SINAN)
  *     - Febre amarela ... GET /arboviroses/febre-amarela-humanos-primatas-nao-humanos
  *  2. API de Localidades e Agregados do IBGE (UFs, municípios, população 6579/9324)
@@ -23,14 +22,12 @@
  *  - Zika: a rota NÃO informa total, mas aceita nu_ano → um estrato por ano;
  *    universo medido por busca binária; cada ano é coletado inteiro (censo).
  *  - Febre amarela (humanos): poucos milhares de registros → censo da rota.
- *  - Dengue: sem total, nu_ano devolve 502 e a série começa em 2000 → busca
- *    binária do total e do 1º registro de 2019; amostra só desse intervalo.
  *  - O modo do `offset` (página × índice de registro) é detectado a cada coleta:
  *    a API mudou de comportamento e o modo errado gera páginas sobrepostas.
  *  - `campos=` não é usado: em várias rotas o servidor estoura o tempo (502).
  *
  * Robustez:
- *  - Cada agravo é independente: se a Dengue falhar, os outros continuam.
+ *  - Cada agravo é independente: se um falhar, os outros continuam.
  *  - Uma falha NUNCA apaga um snapshot bom anterior; só registra `ultimaTentativa`.
  *  - Campos vazios chegam como o texto "nan" no SINAN e são tratados como vazio.
  *  - Se UF/data não forem reconhecidos na maioria dos registros, o agravo falha
@@ -38,7 +35,7 @@
  *
  * Saídas:
  *  - data/snapshot/{meta,ufs,populacao,municipios,srag}.json  (formato original do SRAG)
- *  - data/snapshot/agravos/{dengue,zika,febreamarela}.json
+ *  - data/snapshot/agravos/{zika,febreamarela}.json
  *  - db/seed.sql
  */
 
@@ -49,12 +46,10 @@ import {
   Contagem,
   coletarEstrato,
   expandir,
-  inicioDoAno,
-  medirUniverso,
-  normalizarDengue,
   normalizarFebreAmarela,
   normalizarSrag,
   normalizarZika,
+  num,
   obterJson,
   perfilGlobal,
   somaVerificacao,
@@ -67,12 +62,12 @@ const SNAP_DIR = process.env.ETL_OUT ? path.resolve(process.env.ETL_OUT) : path.
 const AGR_DIR = path.join(SNAP_DIR, "agravos");
 const DB_DIR = process.env.ETL_DB_OUT ? path.resolve(process.env.ETL_DB_OUT) : path.join(ROOT, "db");
 
-const MS_BASE = "https://apidadosabertos.saude.gov.br";
+// MS_BASE permite apontar para um espelho ou servidor de teste.
+const MS_BASE = process.env.MS_BASE || "https://apidadosabertos.saude.gov.br";
 const IBGE_BASE = "https://servicodados.ibge.gov.br/api";
 
 export const RECURSOS = {
   srag: "/vigilancia-e-meio-ambiente/srag-2019-2026",
-  dengue: "/arboviroses/dengue",
   zika: "/arboviroses/zikavirus",
   febreamarela: "/arboviroses/febre-amarela-humanos-primatas-nao-humanos",
 };
@@ -80,12 +75,12 @@ export const RECURSOS = {
 const LIMIT = Number(process.env.ETL_LIMIT || process.env.SRAG_LIMIT || 1000);
 const PAGINAS = {
   srag: Number(process.env.SRAG_PAGES || 80),
-  dengue: Number(process.env.DENGUE_PAGES || 80),
   zikaPorAno: Number(process.env.ZIKA_PAGES_POR_ANO || 80),
 };
 const CONCURRENCY = Number(process.env.ETL_CONCURRENCY || 4);
 const ANO_ATUAL = new Date().getFullYear();
-const ANOS_POPULACAO = Array.from({ length: ANO_ATUAL - 2019 + 1 }, (_, i) => 2019 + i);
+// 2001 = 1º ano da estimativa IBGE 6579 por UF; febre amarela usa a série histórica.
+const ANOS_POPULACAO = Array.from({ length: ANO_ATUAL - 2001 + 1 }, (_, i) => 2001 + i);
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const getJson = async (u, o) => ({ data: await obterJson(u, o) });
@@ -340,59 +335,6 @@ async function coletarFebreAmarela(ctx) {
   );
 }
 
-/* ---------------------------------------------------------------- Dengue: intervalo 2019+, amostra */
-
-/**
- * A rota de Dengue não informa total, recusa o filtro nu_ano (502) e começa em 2000.
- * Como os registros vêm ordenados por ano, a coleta mede o total, acha por busca
- * binária o primeiro registro de 2019 e amostra páginas só desse intervalo.
- * Consultas com offset profundo são lentas nesse servidor: timeout longo.
- */
-async function coletarDengue(ctx) {
-  log("Dengue (SINAN) — intervalo 2019+");
-  const iniciadoEm = new Date().toISOString();
-  let total;
-  let inicio;
-  try {
-    ({ total } = await medirUniverso(MS_BASE, RECURSOS.dengue, ""));
-    inicio = await inicioDoAno(MS_BASE, RECURSOS.dengue, total, 2019);
-  } catch (err) {
-    // Comportamento observado em 27/11/2026: offsets profundos passam de 60 s e o
-    // proxy do MS devolve 502; nu_ano também dá 502. Mensagem explícita em vez de genérica.
-    throw new Error(
-      `a rota ${RECURSOS.dengue} não alcança 2019+: sem total_registros, nu_ano devolve 502 e offsets profundos excedem o tempo do servidor (${err.message})`,
-    );
-  }
-  log(`  universo ${total.toLocaleString("pt-BR")} · 2019 começa no registro ${inicio.toLocaleString("pt-BR")}`);
-  const r = await coletarEstrato({
-    base: MS_BASE,
-    rota: RECURSOS.dengue,
-    limit: LIMIT,
-    inicio,
-    fim: total,
-    total,
-    amostraPaginas: PAGINAS.dengue,
-    censoAte: 0,
-    concorrencia: CONCURRENCY,
-    normalizar: normalizarDengue,
-    log: coletaLog,
-  });
-  validarSchema("Dengue", r.registros);
-  const c = new Contagem();
-  for (const n of r.registros) c.add(n, r.peso);
-  gravarCompacto(
-    "dengue",
-    {
-      compacto: c.compactar({ pesoUnico: r.peso }),
-      estratos: [{ rotulo: `registros [${inicio}, ${total})`, universo: r.universo, coletados: r.coletados, paginas: r.paginas.length, totalPaginas: r.totalPaginas ?? 0, erros: r.erros, peso: r.peso, censo: r.censo }],
-      recurso: RECURSOS.dengue,
-      iniciadoEm,
-      extra: { universoMedidoPor: "busca binária (a rota não informa total_registros)" },
-    },
-    ctx,
-  );
-}
-
 /**
  * Importa o resultado de uma coleta feita no navegador (scripts/coleta-navegador.md).
  * O arquivo traz, por agravo: { compacto, estratos, soma }. A soma de verificação
@@ -401,7 +343,7 @@ async function coletarDengue(ctx) {
 async function importarColeta(arquivo, ctx) {
   const dados = JSON.parse(fs.readFileSync(arquivo, "utf8"));
   for (const [id, d] of Object.entries(dados)) {
-    if (!["dengue", "zika", "febreamarela"].includes(id)) continue;
+    if (!["zika", "febreamarela"].includes(id)) continue;
     const soma = somaVerificacao(d.compacto);
     if (d.soma !== undefined && soma !== d.soma) throw new Error(`${id}: soma de verificação não confere (${soma} ≠ ${d.soma})`);
     gravarCompacto(
@@ -506,7 +448,7 @@ const FONTES = [
     documentacao: "https://apidadosabertos.saude.gov.br/v1/",
     licenca: "Dados abertos governamentais",
     requerAutenticacao: false,
-    atualizacao: "conforme publicação de cada conjunto (SRAG, Dengue, Zika, Febre amarela)",
+    atualizacao: "conforme publicação de cada conjunto (SRAG, Zika, Febre amarela)",
     granularidade: "notificação individual (microdado) agregada por UF e mês",
   },
   {
@@ -587,7 +529,7 @@ export function gerarSeed() {
 
   const conjuntos = [
     { agravo: "SRAG", coleta: { ...meta.coletas?.[0], agravo: "srag" }, ufs: srag },
-    ...["dengue", "zika", "febreamarela"]
+    ...["zika", "febreamarela"]
       .map((id) => lerAgravo(id))
       .filter((d) => d?.estado === "coletado" && d.ufs?.length)
       .map((d) => ({ agravo: d.agravo.toUpperCase(), coleta: d.coleta, ufs: d.ufs })),
@@ -647,7 +589,7 @@ export function gerarSeed() {
 
 /* =============================================================== main */
 
-const COLETORES = { srag: coletarSrag, dengue: coletarDengue, zika: coletarZika, febreamarela: coletarFebreAmarela };
+const COLETORES = { srag: coletarSrag, zika: coletarZika, febreamarela: coletarFebreAmarela };
 
 function argumentos(argv) {
   const a = { agravos: Object.keys(COLETORES), soSeed: false, importar: null, enviar: false, soEnviar: false };

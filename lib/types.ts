@@ -54,7 +54,7 @@ export type SragUF = {
   municipiosAmostra: MunicipioAmostra[];
 };
 
-/** Mesmo formato para qualquer agravo: SRAG, Dengue, Zika, Febre amarela. */
+/** Mesmo formato para qualquer agravo: SRAG, Zika, Febre amarela. */
 export type AgravoUF = SragUF;
 
 export type EstadoColeta = "coletado" | "pendente" | "erro";

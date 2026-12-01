@@ -1,5 +1,5 @@
 -- HealthData Brasil — seed gerado por scripts/etl.mjs (v2, multiagravo)
--- gerado em 2026-11-27T03:26:20.977Z | agravos: SRAG, ZIKA, FEBREAMARELA
+-- gerado em 2026-12-01T16:54:08.075Z | agravos: SRAG, ZIKA, FEBREAMARELA
 BEGIN;
 TRUNCATE indicador, perfil, coleta, populacao, uf, municipio_amostra RESTART IDENTITY CASCADE;
 INSERT INTO uf (codigo_ibge, sigla, nome, regiao) VALUES ('12', 'AC', 'Acre', 'Norte') ON CONFLICT DO NOTHING;
