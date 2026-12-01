@@ -108,7 +108,7 @@ console.log(`\nHealthData Brasil — testes de fumaça em ${BASE}\n`);
   const { status, corpo } = await json("/api/agravos");
   ok("GET /api/agravos responde 200", status === 200, `status ${status}`);
   const ids = (corpo?.agravos ?? []).map((a) => a.id).sort().join(",");
-  ok("catálogo tem SRAG, Dengue, Zika e Febre amarela", ids === "dengue,febreamarela,srag,zika", ids);
+  ok("catálogo tem SRAG, Zika e Febre amarela", ids === "febreamarela,srag,zika", ids);
   ok("cada agravo declara definição de caso", (corpo?.agravos ?? []).every((a) => a.rotuloContagem && a.definicao));
 
   const invalido = await json("/api/indicadores?agravo=sarampo");

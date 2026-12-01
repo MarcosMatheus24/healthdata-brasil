@@ -4,7 +4,7 @@ import { agravoDisponivel, anoReferencia, dadosAgravo, getBase, linhasIndicadore
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/export?agravo=dengue&ano=2025&uf=BR
+ * GET /api/export?agravo=zika&ano=2025&uf=BR
  * Exporta o agregado com a proveniência embutida no próprio arquivo:
  * fonte, período, data da consulta, fração amostral e aviso de agregação.
  */

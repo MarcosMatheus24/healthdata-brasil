@@ -71,7 +71,7 @@ export function conjuntosDoSnapshot(filtro = null) {
       registrosLidos: meta.metodologia?.registrosColetados ?? null,
       ufs: srag,
     },
-    ...["dengue", "zika", "febreamarela"]
+    ...["zika", "febreamarela"]
       .map((id) => ({ id, d: lerAgravo(id) }))
       .filter(({ d }) => d?.estado === "coletado" && d.ufs?.length)
       .map(({ d }) => ({

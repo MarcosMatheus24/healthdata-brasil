@@ -8,7 +8,7 @@ import { AnimatedNumber } from "@/components/animated-number";
 export const metadata: Metadata = {
   title: "Dashboard de indicadores",
   description:
-    "Indicadores de SRAG, Dengue, Zika e Febre amarela por unidade da federação: casos, taxa por 100 mil habitantes, letalidade e cobertura, com a definição de caso e a proveniência em cada cartão.",
+    "Indicadores de SRAG, Zika e Febre amarela por unidade da federação: casos, taxa por 100 mil habitantes, letalidade e cobertura, com a definição de caso e a proveniência em cada cartão.",
 };
 
 export default async function DashboardPage({

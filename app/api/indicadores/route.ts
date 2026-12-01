@@ -5,9 +5,9 @@ import { agravoDisponivel, anosDisponiveis, getBase, montarIndicadores } from "@
 export const revalidate = 60;
 
 /**
- * GET /api/indicadores?agravo=dengue&ano=2025&uf=BA
+ * GET /api/indicadores?agravo=zika&ano=2025&uf=BA
  *
- * agravo: srag (padrão) | dengue | zika | febreamarela
+ * agravo: srag (padrão) | zika | febreamarela
  * Agregados normalizados e validados: casos (pela definição do agravo), óbitos,
  * taxa por 100 mil, letalidade e cobertura amostral por UF.
  *

@@ -3,7 +3,6 @@ import ufsJson from "@/data/snapshot/ufs.json";
 import populacaoJson from "@/data/snapshot/populacao.json";
 import sragJson from "@/data/snapshot/srag.json";
 import municipiosJson from "@/data/snapshot/municipios.json";
-import dengueJson from "@/data/snapshot/agravos/dengue.json";
 import zikaJson from "@/data/snapshot/agravos/zika.json";
 import febreAmarelaJson from "@/data/snapshot/agravos/febreamarela.json";
 import { AGRAVOS, AGRAVO_IDS, type AgravoId } from "@/lib/agravos";
@@ -65,7 +64,6 @@ function sragComoAgravo(meta: Meta, ufs: SragUF[]): DadosAgravo {
 function snapshotsAgravos(meta: Meta, srag: SragUF[]): Record<AgravoId, DadosAgravo> {
   return {
     srag: sragComoAgravo(meta, srag),
-    dengue: dengueJson as unknown as DadosAgravo,
     zika: zikaJson as unknown as DadosAgravo,
     febreamarela: febreAmarelaJson as unknown as DadosAgravo,
   };

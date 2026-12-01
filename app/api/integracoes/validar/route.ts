@@ -21,12 +21,6 @@ const ALLOWLIST: Record<string, { base: string; caminho: string; chave: string; 
     chave: "srag_2019_2026",
     requerAuth: false,
   },
-  dengue: {
-    base: "https://apidadosabertos.saude.gov.br",
-    caminho: "/arboviroses/dengue",
-    chave: "dengue",
-    requerAuth: false,
-  },
   zika: {
     base: "https://apidadosabertos.saude.gov.br",
     caminho: "/arboviroses/zikavirus",

@@ -10,7 +10,7 @@
  * Arquivo compartilhado entre servidor e cliente: não importe nada de Node aqui.
  */
 
-export const AGRAVO_IDS = ["srag", "dengue", "zika", "febreamarela"] as const;
+export const AGRAVO_IDS = ["srag", "zika", "febreamarela"] as const;
 export type AgravoId = (typeof AGRAVO_IDS)[number];
 
 export const AGRAVO_PADRAO: AgravoId = "srag";
@@ -31,7 +31,7 @@ export type DefinicaoAgravo = {
   sistema: string;
   recurso: string;
   metodoColeta: "amostragem" | "censo";
-  /** Primeiro ano exibido. A maioria começa em 2019; dengue e febre amarela são séries históricas. */
+  /** Primeiro ano exibido. A maioria começa em 2019; febre amarela é série histórica. */
   anoInicial: number;
   referenciaTemporal: string;
   limitacoes: string[];
@@ -93,35 +93,6 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       faixaEtaria: "Faixa etária",
     },
   },
-  dengue: {
-    id: "dengue",
-    nome: "Dengue",
-    nomeCompleto: "Dengue",
-    rotuloContagem: "Casos prováveis de dengue (notificações exceto descartadas)",
-    unidadeContagem: "casos prováveis",
-    rotuloObito: "Óbito por dengue",
-    definicao:
-      "Notificações do SINAN Dengue excluindo as descartadas (classi_fin = 5) — mesma definição de 'caso provável' usada nos boletins do Ministério da Saúde.",
-    sistema: "SINAN Dengue",
-    recurso: "/arboviroses/dengue",
-    metodoColeta: "amostragem",
-    anoInicial: 2000,
-    referenciaTemporal: "dt_sin_pri (primeiros sintomas), com fallback para dt_notific; corte da série por nu_ano",
-    limitacoes: [
-      "Série histórica de 2000 a 2019: a rota da API não alcança os registros de 2020 em diante dentro do tempo limite do servidor (a latência cresce com a posição do registro).",
-      "Se o servidor não alcançar 2019 inteiro, a série termina no último ano completo alcançável.",
-      "O corte usa nu_ano: casos com sintomas no fim de dezembro notificados no ano seguinte ficam de fora.",
-      "Taxas de 2000 usam a população de 2001 (primeiro ano da estimativa IBGE 6579 por UF).",
-      "Casos prováveis incluem notificações ainda em investigação.",
-      "Forte sazonalidade e atraso de digitação: o ano corrente costuma estar incompleto.",
-      "Óbitos em investigação (evolução 4) não entram na letalidade.",
-    ],
-    cor: "#e0612f",
-    rotulosPerfil: {
-      classificacao: "Classificação final",
-      faixaEtaria: "Faixa etária",
-    },
-  },
   febreamarela: {
     id: "febreamarela",
     nome: "Febre amarela",
@@ -156,7 +127,7 @@ export function ehAgravo(valor: unknown): valor is AgravoId {
   return typeof valor === "string" && (AGRAVO_IDS as readonly string[]).includes(valor);
 }
 
-/** Normaliza o parâmetro de URL: aceita "COVID-19", "covid", "Dengue"… */
+/** Normaliza o parâmetro de URL: aceita "COVID-19", "covid", "Zika vírus"… */
 export function lerAgravo(valor: string | null | undefined): AgravoId | null {
   if (!valor) return AGRAVO_PADRAO;
   const v = valor.toLowerCase().replace(/[^a-z0-9]/g, "");

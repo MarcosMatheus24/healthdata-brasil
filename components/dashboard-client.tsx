@@ -112,7 +112,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
   const trocarAgravo = (novo: AgravoId) => {
     if (novo === agravo) return;
     setAgravo(novo);
-    // URL compartilhável sem recarregar a página: /dashboard?agravo=dengue
+    // URL compartilhável sem recarregar a página: /dashboard?agravo=zika
     const url = new URL(window.location.href);
     if (novo === "srag") url.searchParams.delete("agravo");
     else url.searchParams.set("agravo", novo);
