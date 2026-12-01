@@ -83,6 +83,10 @@ const PAGINAS = {
   dengue: Number(process.env.DENGUE_PAGES || 80),
   zikaPorAno: Number(process.env.ZIKA_PAGES_POR_ANO || 80),
 };
+/** Dengue: a amostragem começa neste ano (2019 ficou fora de alcance na API). */
+const DENGUE_ANO_INICIAL = Number(process.env.DENGUE_ANO_INICIAL || 2020);
+/** Índice do 1º registro de DENGUE_ANO_INICIAL, se já conhecido: pula a busca binária. */
+const DENGUE_INICIO = process.env.DENGUE_INICIO ? Number(process.env.DENGUE_INICIO) : null;
 const CONCURRENCY = Number(process.env.ETL_CONCURRENCY || 4);
 const ANO_ATUAL = new Date().getFullYear();
 const ANOS_POPULACAO = Array.from({ length: ANO_ATUAL - 2019 + 1 }, (_, i) => 2019 + i);
@@ -340,30 +344,35 @@ async function coletarFebreAmarela(ctx) {
   );
 }
 
-/* ---------------------------------------------------------------- Dengue: intervalo 2019+, amostra */
+/* ---------------------------------------------------------------- Dengue: intervalo 2020+, amostra */
 
 /**
  * A rota de Dengue não informa total, recusa o filtro nu_ano (502) e começa em 2000.
  * Como os registros vêm ordenados por ano, a coleta mede o total, acha por busca
- * binária o primeiro registro de 2019 e amostra páginas só desse intervalo.
- * Consultas com offset profundo são lentas nesse servidor: timeout longo.
+ * binária o primeiro registro de DENGUE_ANO_INICIAL (2020) e amostra páginas só
+ * desse intervalo. Começar em 2020 (e não em 2019) encurta o intervalo amostrado
+ * em cerca de 1,5 milhão de registros. Consultas com offset profundo são lentas
+ * nesse servidor: timeout longo. Se o índice inicial já for conhecido, passe
+ * DENGUE_INICIO para pular a busca binária.
  */
 async function coletarDengue(ctx) {
-  log("Dengue (SINAN) — intervalo 2019+");
+  const anoInicial = DENGUE_ANO_INICIAL;
+  log(`Dengue (SINAN) — intervalo ${anoInicial}+`);
   const iniciadoEm = new Date().toISOString();
   let total;
   let inicio;
   try {
     ({ total } = await medirUniverso(MS_BASE, RECURSOS.dengue, ""));
-    inicio = await inicioDoAno(MS_BASE, RECURSOS.dengue, total, 2019);
+    inicio = DENGUE_INICIO ?? (await inicioDoAno(MS_BASE, RECURSOS.dengue, total, anoInicial));
   } catch (err) {
     // Comportamento observado em 27/11/2026: offsets profundos passam de 60 s e o
     // proxy do MS devolve 502; nu_ano também dá 502. Mensagem explícita em vez de genérica.
     throw new Error(
-      `a rota ${RECURSOS.dengue} não alcança 2019+: sem total_registros, nu_ano devolve 502 e offsets profundos excedem o tempo do servidor (${err.message})`,
+      `a rota ${RECURSOS.dengue} não alcança ${anoInicial}+: sem total_registros, nu_ano devolve 502 e offsets profundos excedem o tempo do servidor (${err.message})`,
     );
   }
-  log(`  universo ${total.toLocaleString("pt-BR")} · 2019 começa no registro ${inicio.toLocaleString("pt-BR")}`);
+  if (inicio >= total) throw new Error(`Dengue: nenhum registro de ${anoInicial} em diante (universo ${total})`);
+  log(`  universo ${total.toLocaleString("pt-BR")} · ${anoInicial} começa no registro ${inicio.toLocaleString("pt-BR")}`);
   const r = await coletarEstrato({
     base: MS_BASE,
     rota: RECURSOS.dengue,
@@ -378,7 +387,7 @@ async function coletarDengue(ctx) {
     log: coletaLog,
   });
   validarSchema("Dengue", r.registros);
-  const c = new Contagem();
+  const c = new Contagem({ anoMinimo: anoInicial });
   for (const n of r.registros) c.add(n, r.peso);
   gravarCompacto(
     "dengue",
@@ -387,7 +396,7 @@ async function coletarDengue(ctx) {
       estratos: [{ rotulo: `registros [${inicio}, ${total})`, universo: r.universo, coletados: r.coletados, paginas: r.paginas.length, totalPaginas: r.totalPaginas ?? 0, erros: r.erros, peso: r.peso, censo: r.censo }],
       recurso: RECURSOS.dengue,
       iniciadoEm,
-      extra: { universoMedidoPor: "busca binária (a rota não informa total_registros)" },
+      extra: { universoMedidoPor: "busca binária (a rota não informa total_registros)", anoInicial },
     },
     ctx,
   );

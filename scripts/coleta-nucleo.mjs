@@ -508,9 +508,12 @@ export async function medirUniverso(base, rota, qs = "") {
   return { total: hi, metodo: "busca binária" };
 }
 
-/** Primeiro índice cujo registro tem ano ≥ `ano` (rota ordenada por nu_ano). */
+/**
+ * Primeiro índice cujo registro tem ano ≥ `ano` (rota ordenada por nu_ano).
+ * Sem `campos=`: esse parâmetro faz o servidor estourar o tempo (502).
+ */
 export async function inicioDoAno(base, rota, total, ano, campoAno = "nu_ano") {
-  const anoEm = async (i) => num(registrosDe(await obterJson(url(base, rota, "", `limit=1&offset=${i}&campos=${campoAno}`)))[0]?.[campoAno]);
+  const anoEm = async (i) => num(minusculas(registrosDe(await obterJson(url(base, rota, "", `limit=1&offset=${i}`)))[0])[campoAno]);
   let lo = 0;
   let hi = total - 1;
   if ((await anoEm(hi)) < ano) return total;

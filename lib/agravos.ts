@@ -31,7 +31,7 @@ export type DefinicaoAgravo = {
   sistema: string;
   recurso: string;
   metodoColeta: "amostragem" | "censo";
-  /** Primeiro ano exibido. A maioria começa em 2019; febre amarela é série histórica. */
+  /** Primeiro ano exibido. A maioria começa em 2019; dengue em 2020; febre amarela é série histórica. */
   anoInicial: number;
   referenciaTemporal: string;
   limitacoes: string[];
@@ -105,9 +105,10 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
     sistema: "SINAN Dengue",
     recurso: "/arboviroses/dengue",
     metodoColeta: "amostragem",
-    anoInicial: 2019,
+    anoInicial: 2020,
     referenciaTemporal: "dt_sin_pri (primeiros sintomas), com fallback para dt_notific",
     limitacoes: [
+      "Série amostrada a partir de 2020: a rota da API não alcança os registros de 2019 dentro do tempo limite do servidor.",
       "Casos prováveis incluem notificações ainda em investigação.",
       "Forte sazonalidade e atraso de digitação: o ano corrente costuma estar incompleto.",
       "Óbitos em investigação (evolução 4) não entram na letalidade.",

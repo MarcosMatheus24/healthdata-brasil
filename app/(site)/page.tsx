@@ -495,7 +495,7 @@ export default async function Home() {
     ],
     [
       "Por que a dengue aparece sem dados?",
-      "A rota de dengue não informa o total, o filtro por ano devolve 502 e a série começa em 2000. Os registros de 2019 em diante ficam fora de alcance.",
+      "A rota de dengue não informa o total, o filtro por ano devolve 502 e a série começa em 2000. Por isso a amostragem da dengue começa em 2020; enquanto o servidor não responder a tempo, o painel fica sem dados.",
     ],
     [
       "O que quer dizer estimativa amostral?",

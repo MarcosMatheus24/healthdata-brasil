@@ -37,6 +37,18 @@ const saida = {};
   const compacto = c.compactar();
   saida.febreamarela = { estratos: [{ rotulo: "rota inteira", universo: r.universo, coletados: r.coletados, paginas: r.paginas.length, totalPaginas: r.totalPaginas, erros: r.erros, peso: r.peso, censo: r.censo, modoOffset: r.modoOffset }], compacto, soma: somaVerificacao(compacto) };
 }
+// Dengue: intervalo 2020+, amostra sistemática de páginas
+// (abra a página em /arboviroses/dengue?limit=1; pode levar vários minutos)
+{
+  const rota = "/arboviroses/dengue";
+  const { total } = await medirUniverso(B, rota);
+  const inicio = await inicioDoAno(B, rota, total, 2020);
+  const c = new Contagem({ anoMinimo: 2020 });
+  const r = await coletarEstrato({ base: B, rota, inicio, fim: total, total, amostraPaginas: 80, censoAte: 0, concorrencia: 3, normalizar: normalizarDengue });
+  for (const n of r.registros) c.add(n, r.peso);
+  const compacto = c.compactar({ pesoUnico: r.peso });
+  saida.dengue = { estratos: [{ rotulo: `registros [${inicio}, ${total})`, universo: r.universo, coletados: r.coletados, paginas: r.paginas.length, totalPaginas: r.totalPaginas, erros: r.erros, peso: r.peso, censo: r.censo, modoOffset: r.modoOffset }], compacto, soma: somaVerificacao(compacto), universoMedidoPor: "busca binária" };
+}
 copy(JSON.stringify(saida)); // copia para a área de transferência
 ```
 
@@ -56,3 +68,5 @@ nada é gravado.
 - `campos=` faz o servidor estourar o tempo (502) — não use.
 - Zika e Dengue não informam `total_registros`; o universo é medido por busca binária.
 - Dengue: `nu_ano` devolve 502 e offsets profundos passam de 60 s → 2019+ inalcançável.
+  A amostragem da Dengue passou a começar em 2020 (`DENGUE_ANO_INICIAL`); se o índice do
+  1º registro de 2020 já for conhecido, `DENGUE_INICIO=<índice>` pula a busca binária.
