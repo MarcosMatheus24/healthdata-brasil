@@ -26,8 +26,6 @@ import { compacto, dataCurta, int, mesLabel, pct, taxa } from "@/lib/format";
 import { corSequencial, criarProjecao, pathDeFeature, type GeoFeature } from "@/lib/geo";
 import type { LinhaIndicador } from "@/lib/types";
 
-export const revalidate = 60;
-
 const esc = (s: string | number) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -69,6 +67,14 @@ function barras(valores: number[], largura = 400, altura = 120) {
     })
     .join("");
 }
+
+/**
+ * Os dados vêm do back-end (Render) a cada requisição, e o back-end mantém a base em cache por 60 s.
+ * Dinâmica de propósito: o build na Vercel não depende de o Render estar de pé.
+ * maxDuration cobre o "acordar" do plano gratuito do Render (~50 s).
+ */
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 /* eslint-disable @next/next/no-sync-scripts -- scripts type=module do kit: são adiados por natureza, não síncronos */
 export default async function Home() {

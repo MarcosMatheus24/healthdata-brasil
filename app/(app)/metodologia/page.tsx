@@ -4,7 +4,13 @@ import { dataHora, int, pct } from "@/lib/format";
 import { Badge, NotaMetodologica, ProvenanceBar, SectionLabel } from "@/components/ui";
 import { LISTA_AGRAVOS } from "@/lib/agravos";
 
-export const revalidate = 60;
+/**
+ * Os dados vêm do back-end (Render) a cada requisição, e o back-end mantém a base em cache por 60 s.
+ * Dinâmica de propósito: o build na Vercel não depende de o Render estar de pé.
+ * maxDuration cobre o "acordar" do plano gratuito do Render (~50 s).
+ */
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   title: "Metodologia, proveniência e limites",
@@ -18,7 +24,7 @@ const PIPELINE = [
   ["Serviço no servidor", "Adaptador com timeout, retry único e validação de schema."],
   ["Fonte oficial", "MS Dados Abertos (SRAG) e IBGE (localidades, malha, população)."],
   ["Normalização", "Datas, códigos IBGE, categorias e tipos padronizados."],
-  ["Banco / cache", "Snapshot versionado; Postgres quando DATABASE_URL está definida."],
+  ["Banco / cache", "Postgres (Supabase), lido pelo back-end; snapshot versionado como reserva."],
   ["Indicadores", "Taxas, letalidade e cobertura calculadas no servidor."],
   ["Dashboard e mapa", "Visualização com proveniência, estados e exportação CSV."],
 ];
@@ -413,10 +419,10 @@ export default async function MetodologiaPage() {
           <div className="mt-8">
             <NotaMetodologica>
               Snapshot gerado em {dataHora(base.meta.geradoEm)} pelo ETL do próprio projeto
-              (<span className="mono text-[13px]">scripts/etl.mjs</span>), com{" "}
+              (<span className="mono text-[13px]">backend/scripts/etl.mjs</span>), com{" "}
               {int(base.meta.metodologia.registrosColetados)} registros e{" "}
               {base.ufs.length} unidades da federação. O banco Postgres recebe o mesmo recorte via{" "}
-              <span className="mono text-[13px]">db/seed.sql</span>; a aplicação usa o snapshot
+              <span className="mono text-[13px]">backend/db/seed.sql</span>; o back-end usa o snapshot
               quando não há banco configurado e declara isso na interface.
             </NotaMetodologica>
           </div>

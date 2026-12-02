@@ -39,8 +39,8 @@ GET /api/territorios, POST /api/integracoes/validar; exportação CSV com proven
   (pico 2020–2021, queda 2022–2025).
 
 ## ETL
-`scripts/etl.mjs` — amostragem sistemática de 80 páginas de 1.000 registros (passo ≈56) sobre
-4.445.192 registros → 79.192 coletados (1,78%). Gera `data/snapshot/*.json` e `db/seed.sql`.
+`backend/scripts/etl.mjs` — amostragem sistemática de 80 páginas de 1.000 registros (passo ≈56) sobre
+4.445.192 registros → 79.192 coletados (1,78%). Gera `backend/data/snapshot/*.json` e `backend/db/seed.sql`.
 
 ## Estado do build
 - Stack: Next.js 15 + React 19 + Tailwind v4 + TypeScript; Postgres (pg) opcional via DATABASE_URL.
@@ -51,9 +51,9 @@ GET /api/territorios, POST /api/integracoes/validar; exportação CSV com proven
 
 ## v2.1 — multiagravo (nov/2026)
 - Catálogo em `lib/agravos.ts` (srag, zika, febreamarela; a dengue foi retirada em 12/2026 porque a API não alcança os anos recentes) com definição de caso explícita.
-- Snapshots por doença em `data/snapshot/agravos/*.json` (estado: coletado | pendente | erro).
+- Snapshots por doença em `backend/data/snapshot/agravos/*.json` (estado: coletado | pendente | erro).
   SRAG continua em `meta.json` + `srag.json` (formato original preservado).
-- Núcleo de coleta sem dependências de Node em `scripts/coleta-nucleo.mjs` (roda no ETL e no navegador).
+- Núcleo de coleta sem dependências de Node em `backend/scripts/coleta-nucleo.mjs` (roda no ETL e no navegador).
 
 ### Comportamento da API do MS verificado em 27/11/2026
 - **`offset` é índice de REGISTRO, não de página** (contrário à documentação): `offset=1&limit=1000`

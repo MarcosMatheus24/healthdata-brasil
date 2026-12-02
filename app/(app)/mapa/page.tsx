@@ -4,6 +4,14 @@ import { AGRAVO_PADRAO, lerAgravo } from "@/lib/agravos";
 import { MapaClient } from "@/components/mapa-client";
 import { SectionLabel } from "@/components/ui";
 
+/**
+ * Os dados vêm do back-end (Render) a cada requisição, e o back-end mantém a base em cache por 60 s.
+ * Dinâmica de propósito: o build na Vercel não depende de o Render estar de pé.
+ * maxDuration cobre o "acordar" do plano gratuito do Render (~50 s).
+ */
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   title: "Mapa territorial",
   description:

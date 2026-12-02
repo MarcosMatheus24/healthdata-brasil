@@ -22,10 +22,24 @@ Portal educacional de vigilância em saúde que integra a **API de Dados Abertos
 | # | Elemento | Onde está |
 | --- | --- | --- |
 | 1 | **Front-end** — Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4 | `app/`, `components/` |
-| 2 | **Back-end** — Node.js com rotas de servidor (Route Handlers) e camada de serviço | `app/api/`, `lib/` |
-| 3 | **Banco de dados** — PostgreSQL (compatível com Supabase): schema, view, seed e leitura opcional | `db/`, `lib/data.ts` |
-| 4 | **API** — consumo das APIs oficiais do Ministério da Saúde e do IBGE + API REST própria | `scripts/etl.mjs`, `app/api/` |
-| 5 | **Vercel + GitHub** | links no topo do repositório e na página inicial do site |
+| 2 | **Back-end** — Node.js + Express (serviço separado, hospedado no Render) | `backend/src/` |
+| 3 | **Banco de dados** — PostgreSQL (compatível com Supabase): schema, view, seed e leitura | `backend/db/`, `backend/src/lib/data.ts` |
+| 4 | **API** — consumo das APIs oficiais do Ministério da Saúde e do IBGE + API REST própria | `backend/scripts/etl.mjs`, `backend/src/routes/` |
+| 5 | **Vercel (front) + Render (back-end) + GitHub** | links no topo do repositório e na página inicial do site |
+
+## Arquitetura
+
+```
+Navegador ──► Vercel (Next.js, front)  ──/api/*──►  Render (Node + Express)  ──►  Supabase (PostgreSQL)
+                  páginas e componentes             rotas da API, ETL e regras        agregados e proveniência
+```
+
+- **Front (`/`, Vercel)** — páginas e componentes. Não acessa banco: lê a base consolidada em `GET /api/base` do
+  back-end (variável `API_URL`) e encaminha `/api/*` para o Render por *rewrite* (`next.config.ts`), então
+  o navegador continua chamando caminhos relativos e não há CORS.
+- **Back-end (`backend/`, Render)** — Express com as rotas `/api/*`, acesso ao Supabase, snapshot de reserva e os
+  scripts de coleta (ETL). Tem `package.json` próprio.
+- `lib/agravos.ts` e `lib/types.ts` existem nas duas pastas (`backend/src/lib/`): ao alterar um, altere o outro.
 
 ## Páginas
 
@@ -60,16 +74,17 @@ Cada doença declara **o que conta como caso** — e esse rótulo aparece em tod
 Doença sem coleta aparece como **"aguardando coleta"** ou **"coleta falhou"** com o motivo: a API responde
 `disponivel: false`, o CSV é recusado com 409 e a interface não mostra zeros.
 
-### Coletar
+### Coletar (dentro de `backend/`)
 
 ```bash
+cd backend
 npm run etl                          # todas as doenças + IBGE + seed
 npm run etl -- --agravos=zika        # só uma (srag, zika, febreamarela)
 npm run etl -- --importar=coleta.json  # resultado de uma coleta feita no navegador
 npm run seed                         # só regenera db/seed.sql a partir dos snapshots
 ```
 
-Se a sua rede não alcança a API do MS, colete pelo navegador: `scripts/coleta-navegador.md`.
+Se a sua rede não alcança a API do MS, colete pelo navegador: `backend/scripts/coleta-navegador.md`.
 
 ### O que a API do MS faz diferente da documentação
 
@@ -83,10 +98,10 @@ um snapshot bom anterior**. Cada coleta guarda uma soma de verificação dos dad
 
 ## Como o dado é produzido
 
-1. **Coleta** — `scripts/etl.mjs` faz amostragem sistemática de páginas na API do MS (1 página a cada 56, total de 80 páginas) e consulta as APIs do IBGE.
+1. **Coleta** — `backend/scripts/etl.mjs` faz amostragem sistemática de páginas na API do MS (1 página a cada 56, total de 80 páginas) e consulta as APIs do IBGE.
 2. **Normalização** — datas, códigos IBGE de UF/município, categorias de classificação, evolução, UTI, sexo e faixa etária.
 3. **Agregação** — por UF, ano, mês e perfil; a estimativa é `observado ÷ fração amostral`.
-4. **Publicação** — snapshot JSON versionado (`data/snapshot/`) e seed SQL (`db/seed.sql`).
+4. **Publicação** — snapshot JSON versionado (`backend/data/snapshot/`) e seed SQL (`backend/db/seed.sql`).
 
 Recorte atual: **79.192 registros** amostrados de **4.445.192** (1,78%), 27 UFs, 0 erros de página.
 
@@ -96,52 +111,64 @@ No arquivo de origem, a data de notificação é **anterior** à data de primeir
 
 ## Rodando localmente
 
+São dois processos: o back-end (porta 4000) e o front (porta 3000).
+
 ```bash
+# terminal 1 — back-end
+cd backend
 npm install
+npm run dev          # http://localhost:4000/api/saude
+
+# terminal 2 — front (na raiz do repositório)
+npm install
+cp .env.example .env.local   # API_URL=http://localhost:4000
 npm run dev          # http://localhost:3000
 ```
 
-Sem `DATABASE_URL`, o app usa o snapshot versionado (modo declarado na interface).
+Sem `DATABASE_URL`, o back-end usa o snapshot versionado (modo declarado na interface).
 
 ### Com Supabase (recomendado)
 
-1. No Supabase, abra **SQL Editor** e execute o conteúdo de `db/schema.sql` (cria tabelas, visões e RLS; pode rodar de novo sem perder dados).
-2. Copie `.env.example` para `.env.local` e preencha `DATABASE_URL` (Project Settings → Database → Connection string → URI).
+1. No Supabase, abra **SQL Editor** e execute o conteúdo de `backend/db/schema.sql` (cria tabelas, visões e RLS; pode rodar de novo sem perder dados).
+2. Em `backend/`, copie `.env.example` para `.env` e preencha `DATABASE_URL` (botão **Connect** → *Session pooler*).
+   Se a senha tiver caracteres especiais (`!`, `@`, `#`…), codifique-os na URL (`!` vira `%21`).
 3. Envie os dados coletados da API:
 
 ```bash
+cd backend
 npm run supabase:teste   # mostra o que seria gravado, sem conectar
 npm run supabase         # grava no Supabase (uma transação; falha não apaga dado bom)
 npm run etl:supabase     # coleta na API do MS/IBGE e já envia
 ```
 
-Com `DATABASE_URL` definida, o site passa a ler do Supabase (`origemDados: "postgres"` em `/api/fontes/status`).
-Na Vercel, adicione a mesma `DATABASE_URL` (use o *Transaction pooler*, porta 6543).
+Com `DATABASE_URL` definida, o back-end passa a ler do Supabase (`origemDados: "postgres"` em `/api/saude`).
 
 ### Com PostgreSQL comum
 
 ```bash
 createdb healthdata
-psql -d healthdata -f db/schema.sql
-psql -d healthdata -f db/seed.sql
-export DATABASE_URL="postgresql://usuario:senha@localhost:5432/healthdata"
-npm run dev
+psql -d healthdata -f backend/db/schema.sql
+psql -d healthdata -f backend/db/seed.sql
+cd backend && DATABASE_URL="postgresql://usuario:senha@localhost:5432/healthdata" PGSSL=disable npm run dev
 ```
 
 ### Testes
 
 ```bash
-npm run teste                                        # contra http://localhost:3000
-BASE=https://healthdata-brasil.vercel.app npm run teste   # contra produção
+cd backend
+npm run teste                                              # contra http://localhost:4000
+BASE=https://SEU-BACKEND.onrender.com npm run teste        # back-end no Render
+BASE=https://healthdata-brasil.vercel.app npm run teste    # front em produção (via proxy)
+npm run typecheck                                          # checagem de tipos do back-end
 ```
 
-O script `scripts/testes.mjs` cobre 22 verificações: contrato das rotas, proveniência, ausência de
+O script `backend/scripts/testes.mjs` cobre 22 verificações: contrato das rotas, proveniência, ausência de
 credenciais na resposta, allowlist anti-SSRF, 404 territorial e cabeçalho do CSV.
 
 ### Regenerar os dados oficiais
 
 ```bash
-node scripts/etl.mjs   # ~50 s; reescreve data/snapshot/*.json e db/seed.sql
+cd backend && node scripts/etl.mjs   # ~50 s; reescreve data/snapshot/*.json e db/seed.sql
 ```
 
 ## Segurança e LGPD
@@ -154,8 +181,24 @@ node scripts/etl.mjs   # ~50 s; reescreve data/snapshot/*.json e db/seed.sql
 
 ## Deploy
 
-- **Vercel** — projeto conectado ao repositório; nenhuma variável é obrigatória (modo snapshot).
-- **Banco** — para ativar o Postgres em produção, defina `DATABASE_URL` (Supabase: Project Settings → Database → Connection string → URI) e aplique `db/schema.sql` + `db/seed.sql`.
+**1. Banco (Supabase)** — aplique `backend/db/schema.sql` e envie os dados (`npm run supabase`, dentro de `backend/`).
+
+**2. Back-end (Render)** — *New → Web Service* (ou *Blueprint*, que lê o `render.yaml`):
+
+| Campo | Valor |
+| --- | --- |
+| Root Directory | `backend` |
+| Build Command | `npm install --include=dev && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/saude` |
+| Variáveis | `DATABASE_URL` (*Session pooler* do Supabase), `NODE_VERSION=20`, `CORS_ORIGINS` (opcional) |
+
+**3. Front (Vercel)** — mantenha o projeto conectado ao repositório (Root Directory: raiz) e defina
+`API_URL=https://SEU-BACKEND.onrender.com` (sem barra final). Faça um novo deploy depois de definir a variável,
+porque o *rewrite* é fixado no build.
+
+No plano gratuito do Render o serviço dorme após ~15 min sem acesso e a primeira requisição leva cerca de 1 minuto.
+Um monitor externo chamando `/api/saude` a cada 10 minutos evita isso.
 
 ## Licença e créditos
 
