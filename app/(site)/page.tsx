@@ -102,7 +102,7 @@ export default async function Home() {
   const nav = `
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Pular para o conteúdo</a>
-    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">H</span>HealthData Brasil</a>
+    <a class="nav__logo" href="#top"><img class="mark-logo" src="/logo-mark.png" alt="" width="34" height="34">HealthData Brasil</a>
     <nav class="nav__links" aria-label="Principal">
       <div class="nav__item">
         <a class="nav__link" href="#painel">Painel ${CHEV}</a>
@@ -351,14 +351,14 @@ export default async function Home() {
         <div class="grid">${card(
           "Estima a taxa por 100 mil habitantes",
           "Divide as notificações estimadas pela população do IBGE do mesmo ano. Sem população compatível, a taxa fica em branco.",
-          `<div class="panel" data-fx="silk-folds" data-fx-seed="21" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}'>
+          `<div class="panel" data-fx="silk-folds" data-fx-seed="21" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#cfe3f8","surface":"#e0eefb","ink":"#021a45","accent":"#0066bd"}'>
               <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:56px;--ay-sm:56px" data-ui-loop>${stat}
               </div></div>
             </div>`,
         )}${card(
           "Testa a API antes de cada entrega",
           "Um script confere 22 pontos contra o servidor local ou a produção: contratos, credenciais, SSRF e o CSV.",
-          `<div class="panel" data-fx="silk-folds" data-fx-seed="34" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#7f9fbd","tone":1}'>
+          `<div class="panel" data-fx="silk-folds" data-fx-seed="34" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#b9d4f1","surface":"#d3e5f7","ink":"#021a45","accent":"#33a7fe","tone":1}'>
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:calc(100% - 220px);--ay-sm:calc(100% - 220px)">${checklist}
               </div></div>
             </div>`,
@@ -368,14 +368,14 @@ export default async function Home() {
       <div class="grid">${card(
         "Avisa quando uma coleta falha",
         "Cada doença é coletada à parte. Se uma falhar na API do Ministério, ela aparece como falha, nunca como zero.",
-        `<div class="panel" data-fx="silk-folds" data-fx-seed="47" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}'>
+        `<div class="panel" data-fx="silk-folds" data-fx-seed="47" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#f7e8b5","surface":"#fbf2d4","ink":"#2a2208","accent":"#e0a500"}'>
               <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:calc(100% - 340px);--ay-sm:56px">${notify}
               </div></div>
             </div>`,
       )}${card(
         "Agrega a amostra por UF, mês e perfil",
         `Lê ${meta.paginasSolicitadas} de ${int(meta.paginasTotais)} páginas e divide cada contagem pela fração lida, ${pct(meta.fracaoAmostral * 100, 2)}.`,
-        `<div class="panel" data-fx="silk-folds" data-fx-seed="58" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}'>
+        `<div class="panel" data-fx="silk-folds" data-fx-seed="58" data-fx-params='{"drift":0}' data-fx-palette='{"bg":"#cfe3f8","surface":"#e0eefb","ink":"#021a45","accent":"#0066bd"}'>
               <div class="dg" data-diagram><script type="application/json">${JSON.stringify(lanes)}</script></div>
             </div>`,
       )}
@@ -541,7 +541,7 @@ export default async function Home() {
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top">HealthData Brasil</a>
+          <a class="nav__logo" href="#top"><img class="mark-logo" src="/logo-mark.png" alt="" width="34" height="34">HealthData Brasil</a>
           <p class="footer__lede">Portal educacional de vigilância em saúde do Projeto Integrador AV2. Não substitui boletins oficiais.</p>
         </div>
         <div class="span-2 footer__col"><h3>Painel</h3><ul><li><a href="/dashboard">Dashboard</a></li><li><a href="/mapa">Mapa</a></li><li><a href="/integracoes">Integrações</a></li><li><a href="/metodologia">Metodologia</a></li></ul></div>

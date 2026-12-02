@@ -14,7 +14,13 @@ const DESCRICAO =
 export const metadata: Metadata = {
   title: TITULO,
   description: DESCRICAO,
-  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" } },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: { url: "/apple-icon.png", sizes: "180x180" },
+  },
   openGraph: {
     type: "website",
     title: TITULO,
@@ -29,15 +35,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f4f6fa",
+  themeColor: "#021a45",
 };
 
 /* :root exatamente como start.mjs imprimiu (paleta card-pastels, par urbanist) */
 const RAIZ = `:root {
-  --p-bg: #f4f6fa; --p-surface: #e9edf4; --p-ink: #0b1324; --p-muted: #5a6780;
-  --p-accent: #c4461c; --p-accent-ink: #ffffff; --p-action: #2342d6; --p-action-ink: #ffffff;
-  --p-inv-bg: #060d1c; --p-inv-surface: #0c1730; --p-inv-ink: #eef2fa; --p-inv-muted: #8693ad;
-  --p-inv-accent: #ff8f62; --p-inv-accent-ink: #060d1c; --p-inv-action: #8099ff; --p-inv-action-ink: #060d1c;
+  --p-bg: #f2f7fd; --p-surface: #e1edf9; --p-ink: #021a45; --p-muted: #4b6188;
+  --p-accent: #0066bd; --p-accent-ink: #ffffff; --p-action: #0066bd; --p-action-ink: #ffffff;
+  --p-inv-bg: #021a45; --p-inv-surface: #06285f; --p-inv-ink: #eaf3ff; --p-inv-muted: #94acd2;
+  --p-inv-accent: #fbbf24; --p-inv-accent-ink: #021a45; --p-inv-action: #33a7fe; --p-inv-action-ink: #021a45;
   --font-display: "Urbanist", system-ui, sans-serif;
   --font-text: "Urbanist", system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -64,7 +70,7 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
       lang="pt-BR"
       data-type="software"
       data-radius="soft"
-      data-ground="sage"
+      data-ground="sky"
       data-buttons="arrow"
       data-motion=""
       suppressHydrationWarning

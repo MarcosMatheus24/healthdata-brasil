@@ -16,7 +16,13 @@ export const metadata: Metadata = {
   },
   description:
     "Portal educacional que transforma os dados abertos do Ministério da Saúde e do IBGE em taxas por estado, com fonte, período e cobertura ao lado de cada número.",
-  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" } },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: { url: "/apple-icon.png", sizes: "180x180" },
+  },
   authors: [
     { name: "Marcos Matheus Ribeiro Muniz" },
     { name: "Yuri Chaves Cabral" },
@@ -29,7 +35,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f4f6fa",
+  themeColor: "#021a45",
 };
 
 export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -38,7 +44,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
       lang="pt-BR"
       data-type="software"
       data-radius="soft"
-      data-ground="sage"
+      data-ground="sky"
       data-buttons="arrow"
       data-motion=""
       suppressHydrationWarning

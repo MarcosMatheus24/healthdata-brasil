@@ -95,7 +95,7 @@ html[data-radius="soft"]  { --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-btn: 8p
 html[data-radius="round"] { --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-btn: 999px; }
 /* the four lit grounds (references/cards.md); sand is the default above. painting goes with
    painterly-landscape (x.ai's daylight sky over olive hills) */
-html[data-ground="sky"]      { --ground-bg: #c6d3df; --ground-surface: #d6e0e9; --ground-ink: #25303a; --ground-muted: #4d5964; --ground-accent: #3f6a92; }
+html[data-ground="sky"]      { --ground-bg: #cfe3f8; --ground-surface: #e0eefb; --ground-ink: #021a45; --ground-muted: #3d5886; --ground-accent: #0066bd; }
 html[data-ground="sage"]     { --ground-bg: #cdd6c6; --ground-surface: #dce3d6; --ground-ink: #262d24; --ground-muted: #535b51; --ground-accent: #6c8e63; }
 html[data-ground="painting"] { --ground-bg: #79a8d6; --ground-surface: #a6c4e2; --ground-ink: #16212c; --ground-muted: #273949; --ground-accent: #9c9b3c; }
 /* cards.css takes its card and panel radii from this scale */

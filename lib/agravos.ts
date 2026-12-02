@@ -62,7 +62,7 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       "Notificação não é caso confirmado: inclui SRAG por qualquer causa.",
       "O arquivo de origem tem data de notificação anterior à de sintomas em grande parte dos registros.",
     ],
-    cor: "#2342d6",
+    cor: "#0066bd",
     rotulosPerfil: {
       classificacao: "Classificação final",
       faixaEtaria: "Faixa etária",

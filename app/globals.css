@@ -12,10 +12,10 @@
 
 /* :root exatamente como start.mjs imprimiu (o mesmo da página inicial) */
 :root {
-  --p-bg: #f4f6fa; --p-surface: #e9edf4; --p-ink: #0b1324; --p-muted: #5a6780;
-  --p-accent: #c4461c; --p-accent-ink: #ffffff; --p-action: #2342d6; --p-action-ink: #ffffff;
-  --p-inv-bg: #060d1c; --p-inv-surface: #0c1730; --p-inv-ink: #eef2fa; --p-inv-muted: #8693ad;
-  --p-inv-accent: #ff8f62; --p-inv-accent-ink: #060d1c; --p-inv-action: #8099ff; --p-inv-action-ink: #060d1c;
+  --p-bg: #f2f7fd; --p-surface: #e1edf9; --p-ink: #021a45; --p-muted: #4b6188;
+  --p-accent: #0066bd; --p-accent-ink: #ffffff; --p-action: #0066bd; --p-action-ink: #ffffff;
+  --p-inv-bg: #021a45; --p-inv-surface: #06285f; --p-inv-ink: #eaf3ff; --p-inv-muted: #94acd2;
+  --p-inv-accent: #fbbf24; --p-inv-accent-ink: #021a45; --p-inv-action: #33a7fe; --p-inv-action-ink: #021a45;
   --font-display: "Urbanist", system-ui, sans-serif;
   --font-text: "Urbanist", system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -25,29 +25,29 @@
 }
 
 /* Os nomes antigos de cor continuam (as páginas usam text-ink, bg-surface, border-line...),
-   com a paleta original "observatório clínico": cobalto (brand) + coral (accent). */
+   com a paleta original "observatório clínico": azul-marinho/azul do ícone (brand) + amarelo do ícone (accent). */
 @theme {
-  --color-canvas: #f4f6fa;
-  --color-canvas-deep: #e9edf4;
+  --color-canvas: #f2f7fd;
+  --color-canvas-deep: #e1edf9;
   --color-surface: #ffffff;
-  --color-night: #060d1c;
-  --color-night-2: #0c1730;
+  --color-night: #021a45;
+  --color-night-2: #06285f;
 
-  --color-ink: #0b1324;
-  --color-ink-soft: #3a475d;
-  --color-ink-mute: #5a6780;
+  --color-ink: #021a45;
+  --color-ink-soft: #2f4670;
+  --color-ink-mute: #4b6188;
 
-  --color-line: #dde3ec;
-  --color-line-strong: #b8c2d3;
+  --color-line: #d5e3f3;
+  --color-line-strong: #a9c2e0;
 
-  --color-brand: #2342d6;
-  --color-brand-bright: #4d6bff;
-  --color-brand-wash: #e4e9fd;
-  --color-brand-muted: #8d9de0;
+  --color-brand: #0066bd;
+  --color-brand-bright: #33a7fe;
+  --color-brand-wash: #e1effc;
+  --color-brand-muted: #8dbbe6;
   --color-on-brand: #ffffff;
 
-  --color-accent: #c4461c;
-  --color-accent-wash: #fdeae2;
+  --color-accent: #b06d00;
+  --color-accent-wash: #fff2cf;
 
   --color-ok: #0b7a55;
   --color-ok-wash: #dcf3ea;
@@ -318,5 +318,21 @@
   }
   .draw-line {
     stroke-dashoffset: 0;
+  }
+}
+
+@layer components {
+  /* logotipo (ícone do HealthData) no lugar do "H" no cabeçalho e no rodapé */
+  .nav__logo { gap: 10px; }
+  .nav__logo .mark-logo {
+    display: block;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+  .app-footer .nav__logo .mark-logo {
+    width: 36px;
+    height: 36px;
   }
 }
