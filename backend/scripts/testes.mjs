@@ -3,13 +3,14 @@
  * Testes de fumaça da API própria.
  *
  * Uso:
- *   node scripts/testes.mjs                        # testa http://localhost:3000
- *   BASE=https://healthdata-brasil.vercel.app node scripts/testes.mjs
+ *   npm run teste                                  # testa http://localhost:4000 (back-end local)
+ *   BASE=https://SEU-BACKEND.onrender.com npm run teste     # back-end no Render
+ *   BASE=https://healthdata-brasil.vercel.app npm run teste # front (Vercel) → proxy para o Render
  *
  * Verifica contrato, estados de erro e proveniência — sem alterar dados.
  */
 
-const BASE = process.env.BASE ?? "http://localhost:3000";
+const BASE = process.env.BASE ?? "http://localhost:4000";
 let passou = 0;
 let falhou = 0;
 

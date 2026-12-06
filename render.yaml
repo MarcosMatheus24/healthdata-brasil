@@ -1,0 +1,35 @@
+# Blueprint do Render: Dashboard → New → Blueprint → escolha este repositório.
+# Só o back-end roda no Render; o front (Next.js) fica na Vercel.
+services:
+  - type: web
+    name: healthdata-brasil-api
+    runtime: node
+    plan: free            # dorme após ~15 min sem acesso; use "starter" para ficar sempre ligado
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL   # Supabase → Connect → Session pooler (porta 5432)
+        sync: false
+      - key: CORS_ORIGINS   # opcional, ex.: https://healthdata-brasil.vercel.app
+        sync: false
+
+  # Atualização periódica dos dados (opcional; cron jobs do Render são pagos).
+  # Descomente para coletar nas APIs do MS/IBGE e enviar ao Supabase toda segunda, 06:00 UTC.
+  # - type: cron
+  #   name: healthdata-brasil-etl
+  #   runtime: node
+  #   plan: starter
+  #   rootDir: backend
+  #   schedule: "0 6 * * 1"
+  #   buildCommand: npm install --include=dev
+  #   startCommand: npm run etl:supabase
+  #   envVars:
+  #     - key: NODE_VERSION
+  #       value: "20"
+  #     - key: DATABASE_URL
+  #       sync: false

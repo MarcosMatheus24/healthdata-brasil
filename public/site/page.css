@@ -113,3 +113,8 @@
   #recursos .panel { --p-h: 156px; }
   #proveniencia { min-height: 100lvh; }
 }
+
+/* logotipo (ícone do HealthData) no cabeçalho e no rodapé, no lugar do "H" */
+.nav__logo .mark-logo { height: 34px; width: 34px; flex: none; display: block; object-fit: contain; }
+.nav__logo { gap: 10px; }
+.footer .nav__logo .mark-logo, .app-footer .nav__logo .mark-logo { height: 36px; width: 36px; }

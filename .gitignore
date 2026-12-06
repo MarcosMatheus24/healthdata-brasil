@@ -44,3 +44,7 @@ next-env.d.ts
 # ferramentas locais (perfil do Chrome e screenshots de QA) - nunca versionar
 /.taste-skill/
 /shots/
+
+# back-end (Render)
+/backend/node_modules/
+/backend/dist/

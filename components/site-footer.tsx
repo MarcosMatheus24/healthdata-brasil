@@ -18,9 +18,7 @@ export function SiteFooter() {
         <div className="grid">
           <div className="span-4 stack-4">
             <Link className="nav__logo" href="/">
-              <span className="mark mark--initial" aria-hidden="true">
-                H
-              </span>
+              <img className="mark-logo" src="/logo-mark.png" alt="" width={34} height={34} aria-hidden="true" />
               HealthData Brasil
             </Link>
             <p className="footer__lede">

@@ -1,25 +1,20 @@
-import metaJson from "@/data/snapshot/meta.json";
-import ufsJson from "@/data/snapshot/ufs.json";
-import populacaoJson from "@/data/snapshot/populacao.json";
-import sragJson from "@/data/snapshot/srag.json";
-import municipiosJson from "@/data/snapshot/municipios.json";
-import dengueJson from "@/data/snapshot/agravos/dengue.json";
-import zikaJson from "@/data/snapshot/agravos/zika.json";
-import febreAmarelaJson from "@/data/snapshot/agravos/febreamarela.json";
 import { AGRAVOS, AGRAVO_IDS, type AgravoId } from "@/lib/agravos";
 import type {
-  AgravoUF,
-  Coleta,
   DadosAgravo,
   LinhaIndicador,
   Meta,
-  Municipio,
   PerfilUF,
   PopulacaoUF,
   SragUF,
   StatusFonte,
   UF,
 } from "@/lib/types";
+
+/**
+ * Front-end (Vercel): NÃO acessa banco nem arquivos de dados. Toda a leitura vem
+ * do back-end (Render) em GET /api/base; as funções abaixo só organizam esse
+ * conteúdo para a primeira renderização das páginas.
+ */
 
 export type OrigemDados = "postgres" | "snapshot";
 
@@ -30,7 +25,6 @@ export type Base = {
   populacao: PopulacaoUF[];
   /** Atalho para agravos.srag.ufs (mantido por compatibilidade). */
   srag: SragUF[];
-  municipios: Municipio[];
   /** Um snapshot por agravo; SRAG é montado a partir de meta.json + srag.json. */
   agravos: Record<AgravoId, DadosAgravo>;
   erroBanco?: string;
@@ -46,300 +40,34 @@ const PERFIL_VAZIO: PerfilUF = {
   faixaEtaria: {},
 };
 
-/** SRAG continua no formato original (meta.json + srag.json) e vira um DadosAgravo aqui. */
-function sragComoAgravo(meta: Meta, ufs: SragUF[]): DadosAgravo {
-  const coleta = meta.coletas?.[0] ?? null;
-  return {
-    agravo: "srag",
-    estado: ufs.length ? "coletado" : "pendente",
-    mensagem: null,
-    geradoEm: meta.geradoEm,
-    metodologia: meta.metodologia,
-    coleta: coleta ? { ...coleta, agravo: "srag" } : null,
-    registrosLidos: meta.metodologia.registrosColetados,
-    perfilGlobal: meta.perfilGlobal ?? null,
-    ufs,
-  };
-}
-
-function snapshotsAgravos(meta: Meta, srag: SragUF[]): Record<AgravoId, DadosAgravo> {
-  return {
-    srag: sragComoAgravo(meta, srag),
-    dengue: dengueJson as unknown as DadosAgravo,
-    zika: zikaJson as unknown as DadosAgravo,
-    febreamarela: febreAmarelaJson as unknown as DadosAgravo,
-  };
-}
-
-const TTL_MS = 60_000;
-let cache: { base: Base; ts: number } | null = null;
-
-function carregarDoSnapshot(): Base {
-  const meta = metaJson as unknown as Meta;
-  const srag = sragJson as unknown as SragUF[];
-  return {
-    origem: "snapshot",
-    meta,
-    ufs: ufsJson as unknown as UF[],
-    populacao: populacaoJson as unknown as PopulacaoUF[],
-    srag,
-    municipios: municipiosJson as unknown as Municipio[],
-    agravos: snapshotsAgravos(meta, srag),
-  };
+/** URL do back-end no Render (variável API_URL, definida na Vercel). */
+function urlApi(): string {
+  const url = process.env.API_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000");
+  if (!url) {
+    throw new Error("API_URL não definida: configure a URL do back-end (Render) nas variáveis de ambiente da Vercel.");
+  }
+  return url.replace(/\/+$/, "");
 }
 
 /**
- * Quando DATABASE_URL está definida, a aplicação lê os agregados do PostgreSQL
- * (Supabase). Sem banco, usa o snapshot versionado gerado pelo ETL — a mesma
- * estrutura, com a mesma trilha de proveniência.
+ * Carrega a base consolidada do back-end (o cache de 60 s fica lá, no Render).
+ * O timeout longo cobre o "acordar" do plano gratuito do Render.
  */
-async function carregarDoBanco(): Promise<Base> {
-  const { default: pg } = await import("pg");
-  const pool = new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 3,
-    ssl: process.env.DATABASE_URL?.includes("supabase.co")
-      ? { rejectUnauthorized: false }
-      : undefined,
-  });
-
-  try {
-    const [ufs, populacao, indicadores, perfis, coletas, municipios, indiceMunicipios] = await Promise.all([
-      pool.query("SELECT codigo_ibge, sigla, nome, regiao FROM uf ORDER BY nome"),
-      pool.query("SELECT uf_codigo, ano, populacao FROM populacao"),
-      pool.query("SELECT agravo, uf_codigo, ano, mes, metrica, valor_amostra, valor_estimado FROM indicador"),
-      pool.query("SELECT agravo, uf_codigo, dimensao, categoria, contagem FROM perfil"),
-      pool.query("SELECT * FROM coleta ORDER BY id DESC"),
-      pool.query(
-        "SELECT COALESCE(agravo, 'SRAG') AS agravo, uf_codigo, municipio_codigo, municipio_nome, amostra, estimado FROM municipio_amostra",
-      ),
-      // índice IBGE de municípios (tabela criada em db/schema.sql v3); sem ela, usa lista vazia
-      pool
-        .query("SELECT m.codigo_ibge, m.nome, m.uf_codigo, u.sigla FROM municipio m JOIN uf u ON u.codigo_ibge = m.uf_codigo")
-        .catch(() => ({ rows: [] as { codigo_ibge: string; nome: string; uf_codigo: string; sigla: string }[] })),
-    ]);
-
-    const ufList: UF[] = ufs.rows.map((r) => ({
-      codigo: String(r.codigo_ibge),
-      sigla: r.sigla,
-      nome: r.nome,
-      regiao: r.regiao,
-      regiaoSigla: null,
-    }));
-
-    const popList: PopulacaoUF[] = populacao.rows.map((r) => ({
-      ufCodigo: String(r.uf_codigo),
-      ano: Number(r.ano),
-      populacao: Number(r.populacao),
-    }));
-
-    type Bucket = {
-      obitosPorAno: Record<string, number>;
-      obitosPorAnoEstimado: Record<string, number>;
-      porAno: Record<string, number>;
-      porAnoEstimado: Record<string, number>;
-      porMes: Record<string, number>;
-      porMesEstimado: Record<string, number>;
-      obitosAmostra: number;
-      obitosEstimado: number;
-      utiAmostra: number;
-      internadosAmostra: number;
-      amostra: number;
-      perfil: Record<string, Record<string, number>>;
-    };
-
-    // chave = "<AGRAVO>|<uf_codigo>"
-    const buckets = new Map<string, Bucket>();
-    const bucket = (codigo: string) => {
-      if (!buckets.has(codigo)) {
-        buckets.set(codigo, {
-          obitosPorAno: {},
-          obitosPorAnoEstimado: {},
-          porAno: {},
-          porAnoEstimado: {},
-          porMes: {},
-          porMesEstimado: {},
-          obitosAmostra: 0,
-          obitosEstimado: 0,
-          utiAmostra: 0,
-          internadosAmostra: 0,
-          amostra: 0,
-          perfil: {},
-        });
-      }
-      return buckets.get(codigo)!;
-    };
-
-    const chave = (agravo: string, uf: string) => `${String(agravo).toUpperCase()}|${uf}`;
-
-    for (const r of indicadores.rows) {
-      const b = bucket(chave(r.agravo, String(r.uf_codigo)));
-      const amostra = Number(r.valor_amostra);
-      const estimado = Number(r.valor_estimado);
-      if (r.metrica === "notificacoes" && r.ano && !r.mes) {
-        b.porAno[String(r.ano)] = amostra;
-        b.porAnoEstimado[String(r.ano)] = estimado;
-      } else if (r.metrica === "notificacoes" && r.ano && r.mes) {
-        const chave = `${r.ano}-${String(r.mes).padStart(2, "0")}`;
-        b.porMes[chave] = amostra;
-        b.porMesEstimado[chave] = estimado;
-      } else if (r.metrica === "obitos" && !r.ano) {
-        b.obitosAmostra = amostra;
-        b.obitosEstimado = estimado;
-      } else if (r.metrica === "obitos" && r.ano && !r.mes) {
-        b.obitosPorAno[String(r.ano)] = amostra;
-        b.obitosPorAnoEstimado[String(r.ano)] = estimado;
-      }
-    }
-
-    for (const r of perfis.rows) {
-      const b = bucket(chave(r.agravo, String(r.uf_codigo)));
-      b.perfil[r.dimensao] = b.perfil[r.dimensao] ?? {};
-      b.perfil[r.dimensao][r.categoria] = Number(r.contagem);
-    }
-
-    const municipiosPorUf = new Map<string, { codigo: string; nome: string | null; amostra: number; estimado: number }[]>();
-    for (const r of municipios.rows) {
-      const k = chave(r.agravo, String(r.uf_codigo));
-      const lista = municipiosPorUf.get(k) ?? [];
-      lista.push({
-        codigo: String(r.municipio_codigo),
-        nome: r.municipio_nome,
-        amostra: Number(r.amostra),
-        estimado: Number(r.estimado ?? 0),
-      });
-      municipiosPorUf.set(k, lista);
-    }
-
-    const snapshots = snapshotsAgravos(metaJson as unknown as Meta, sragJson as unknown as SragUF[]);
-
-    const montarUfs = (agravo: AgravoId): AgravoUF[] =>
-      ufList
-        .map((u) => {
-      const k = chave(agravo, u.codigo);
-      const b = buckets.get(k) ?? bucket(k);
-      const amostra = Object.values(b.porAno).reduce((s, v) => s + v, 0);
-      const fracao = amostra > 0 ? Number(snapshots[agravo].metodologia?.fracaoAmostral ?? 0) : 0;
-      return {
-        ufSigla: u.sigla,
-        ufCodigo: u.codigo,
-        ufNome: u.nome,
-        regiao: u.regiao,
-        amostra,
-        estimado: Object.values(b.porAnoEstimado).reduce((s, v) => s + v, 0),
-        fracaoAmostral: fracao,
-        obitosAmostra: b.obitosAmostra,
-        obitosEstimado: b.obitosEstimado,
-        utiAmostra: b.utiAmostra,
-        internadosAmostra: b.internadosAmostra,
-        porAno: b.porAno,
-        porAnoEstimado: b.porAnoEstimado,
-        porMes: b.porMes,
-        porMesEstimado: b.porMesEstimado,
-        obitosPorAno: b.obitosPorAno,
-        obitosPorAnoEstimado: b.obitosPorAnoEstimado,
-        perfil: {
-          classificacao: b.perfil.classificacao ?? {},
-          evolucao: b.perfil.evolucao ?? {},
-          uti: b.perfil.uti ?? {},
-          hospitalizacao: b.perfil.hospitalizacao ?? {},
-          vacinaGripe: b.perfil.vacinaGripe ?? {},
-          sexo: b.perfil.sexo ?? {},
-          faixaEtaria: b.perfil.faixaEtaria ?? {},
-        } as PerfilUF,
-        municipiosAmostra: (municipiosPorUf.get(k) ?? []).sort((a, z) => z.amostra - a.amostra).slice(0, 10),
-      };
-        })
-        .filter((u) => u.amostra > 0);
-
-    const srag = montarUfs("srag");
-    const coletaDoAgravo = (agravo: AgravoId) =>
-      coletas.rows.find((c) => String(c.agravo ?? "SRAG").toUpperCase() === agravo.toUpperCase());
-    const coleta = coletaDoAgravo("srag") ?? coletas.rows[0];
-    const metaBase = metaJson as unknown as Meta;
-    const meta: Meta = {
-      ...metaBase,
-      geradoEm: coleta?.finalizado_em ? new Date(coleta.finalizado_em).toISOString() : metaBase.geradoEm,
-      coletas: coleta
-        ? [
-            {
-              fonte: coleta.fonte,
-              recurso: coleta.recurso,
-              parametros: coleta.parametros ?? {},
-              iniciadoEm: new Date(coleta.iniciado_em).toISOString(),
-              finalizadoEm: coleta.finalizado_em ? new Date(coleta.finalizado_em).toISOString() : "",
-              httpStatus: coleta.http_status,
-              paginas: (coleta.paginas ?? []) as Coleta["paginas"],
-              registros: coleta.registros ?? 0,
-              totalFonte: coleta.total_fonte ?? 0,
-              fracaoAmostral: Number(coleta.fracao_amostral ?? 0),
-              status: coleta.status,
-            },
-          ]
-        : metaBase.coletas,
-    };
-
-    const agravos = Object.fromEntries(
-      AGRAVO_IDS.map((id) => {
-        if (id === "srag") return [id, sragComoAgravo(meta, srag)];
-        const doBanco = montarUfs(id);
-        const snap = snapshots[id];
-        const c = coletaDoAgravo(id);
-        return [
-          id,
-          doBanco.length
-            ? {
-                ...snap,
-                estado: "coletado",
-                geradoEm: c?.finalizado_em ? new Date(c.finalizado_em).toISOString() : snap.geradoEm,
-                ufs: doBanco,
-              }
-            : { ...snap, ufs: [], estado: snap.estado === "coletado" ? "pendente" : snap.estado,
-                mensagem: snap.estado === "coletado" ? "Snapshot existe, mas o banco ainda não recebeu o seed deste agravo." : snap.mensagem },
-        ];
-      }),
-    ) as Record<AgravoId, DadosAgravo>;
-
-    return {
-      origem: "postgres",
-      meta,
-      ufs: ufList,
-      populacao: popList,
-      srag,
-      municipios: indiceMunicipios.rows.length
-        ? indiceMunicipios.rows.map((r) => ({
-            codigo: String(r.codigo_ibge),
-            nome: r.nome,
-            ufCodigo: String(r.uf_codigo),
-            ufSigla: r.sigla,
-          }))
-        : (municipiosJson as unknown as Municipio[]),
-      agravos,
-    };
-  } finally {
-    await pool.end();
-  }
-}
-
 export async function getBase(): Promise<Base> {
-  if (cache && Date.now() - cache.ts < TTL_MS) return cache.base;
-
-  let base: Base;
-  if (process.env.DATABASE_URL) {
-    try {
-      base = await carregarDoBanco();
-    } catch (err) {
-      base = {
-        ...carregarDoSnapshot(),
-        erroBanco: err instanceof Error ? err.message : String(err),
-      };
-    }
-  } else {
-    base = carregarDoSnapshot();
+  const url = `${urlApi()}/api/base`;
+  let resposta: Response;
+  try {
+    resposta = await fetch(url, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(55_000),
+    });
+  } catch (err) {
+    const motivo = err instanceof Error ? err.message : String(err);
+    throw new Error(`Não foi possível falar com o back-end em ${url}: ${motivo}`);
   }
-
-  cache = { base, ts: Date.now() };
-  return base;
+  if (!resposta.ok) throw new Error(`O back-end respondeu HTTP ${resposta.status} em ${url}`);
+  return (await resposta.json()) as Base;
 }
 
 /* ------------------------------------------------------------------ helpers */
