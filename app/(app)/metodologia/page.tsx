@@ -193,7 +193,11 @@ export default async function MetodologiaPage() {
               total de registros, o universo é medido por busca binária de páginas e a amostra é
               estratificada por ano. Febre amarela é coletada inteira (censo): são casos humanos
               confirmados, localizados pelo local provável de infecção. A regra de supressão
-              (&lt; 5 registros) esconde UFs com contagens muito baixas.
+              (&lt; 5 registros) esconde UFs com contagens muito baixas. Dengue vem do InfoDengue,
+              que publica uma série semanal por município: capitais e municípios com 100 mil
+              habitantes ou mais entram inteiros, metade dos demais é sorteada por UF e o total é
+              expandido pela população (estimador de razão). Contra o censo de três UFs, o erro médio
+              foi de ~5% por UF e ano. A fonte não traz óbitos nem perfil individual.
             </NotaMetodologica>
           </div>
         </section>

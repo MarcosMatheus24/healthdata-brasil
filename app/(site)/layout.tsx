@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     title: TITULO,
-    description: "SRAG, Zika e febre amarela por 100 mil habitantes nas 27 UFs, com a fonte de cada número.",
+    description: "SRAG, dengue, Zika e febre amarela por 100 mil habitantes nas 27 UFs, com a fonte de cada número.",
     images: ["/share.jpg"],
   },
   twitter: { card: "summary_large_image" },

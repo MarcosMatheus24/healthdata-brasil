@@ -80,9 +80,11 @@ export default async function Home() {
   const cobertura = coberturaGlobal(base);
   const meta = base.meta.metodologia;
   const coletaSrag = dataCurta(base.meta.coletas?.[0]?.finalizadoEm ?? base.meta.geradoEm);
+  const dengue = dadosAgravo(base, "dengue");
   const zika = dadosAgravo(base, "zika");
   const febre = dadosAgravo(base, "febreamarela");
   const dataZika = dataCurta(zika.coleta?.finalizadoEm ?? zika.geradoEm);
+  const ufsDengue = linhasIndicadores(base, { ano: anoReferencia(base, "dengue"), agravo: "dengue" });
   const ufsZika = linhasIndicadores(base, { ano: anoReferencia(base, "zika"), agravo: "zika" });
   const ufsFebre = linhasIndicadores(base, { ano: anoReferencia(base, "febreamarela"), agravo: "febreamarela" });
 
@@ -154,7 +156,7 @@ export default async function Home() {
       <div class="hero__c">
         <a class="pill" href="/mapa?agravo=zika"><span>Zika e febre amarela entraram em ${esc(dataZika)}</span><span class="muted">Ver no mapa</span></a>
         <h1 id="hero-h">Dados de vigilância em saúde por UF</h1>
-        <p class="hero__lead">Taxas de SRAG, Zika e febre amarela por 100 mil habitantes nas 27 UFs, com dados do Ministério da Saúde e do IBGE.</p>
+        <p class="hero__lead">Taxas de SRAG, dengue, Zika e febre amarela por 100 mil habitantes nas 27 UFs, com dados do Ministério da Saúde, do InfoDengue e do IBGE.</p>
         <div class="btn-row"><a class="btn btn--primary" href="/dashboard">Abrir o painel${SETA}</a><a class="btn btn--secondary" href="/mapa">Ver o mapa</a></div>
       </div>
       <div class="hero__window" data-fx="fluted-glass" data-fx-seed="7" role="img" aria-label="O mapa do painel: taxa de SRAG por 100 mil habitantes em ${ano} nas 27 UFs, com ${esc(topo.ufNome)} em destaque">
@@ -200,6 +202,7 @@ export default async function Home() {
         <div class="ui-win__body">
           <nav class="ui-win__side" aria-hidden="true">
             <span class="ui-win__nav is-on"><span class="ui-win__hash">#</span>SRAG<em>${linhas.length}</em></span>
+            <span class="ui-win__nav"><span class="ui-win__hash">#</span>Dengue<em>${ufsDengue.length}</em></span>
             <span class="ui-win__nav"><span class="ui-win__hash">#</span>Zika<em>${ufsZika.length}</em></span>
             <span class="ui-win__nav"><span class="ui-win__hash">#</span>Febre amarela<em>${ufsFebre.length}</em></span>
             <span class="ui-win__label">Ano</span>
@@ -310,10 +313,10 @@ export default async function Home() {
             </div>`;
 
   const ICO_OK = '<span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span>';
-  const ICO_X = '<span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></svg></span>';
   const notify = `
             <div class="ui ui-notify" data-ui="notify">
               <ul class="ui-notify__list" data-notify-list>
+                <li class="ui-note">${ICO_OK}<span class="ui-note__text"><span class="ui-note__title">Dengue: amostra concluída<time>${esc(dataCurta(dengue.coleta?.finalizadoEm ?? dengue.geradoEm))}</time></span><span class="ui-note__body">${esc(int(dengue.metodologia?.registrosColetados ?? 0))} municípios do InfoDengue, de 2020 a 2026</span></span></li>
                 <li class="ui-note">${ICO_OK}<span class="ui-note__text"><span class="ui-note__title">Zika: coleta concluída<time>27/11</time></span><span class="ui-note__body">${esc(int(zika.metodologia?.registrosColetados ?? 0))} registros, de 2019 a 2026</span></span></li>
                 <li class="ui-note">${ICO_OK}<span class="ui-note__text"><span class="ui-note__title">Febre amarela: concluída<time>27/11</time></span><span class="ui-note__body">${esc(int(febre.metodologia?.registrosColetados ?? 0))} casos humanos, de 1994 a 2026</span></span></li>
                 <li class="ui-note">${ICO_OK}<span class="ui-note__text"><span class="ui-note__title">SRAG: amostra concluída<time>26/11</time></span><span class="ui-note__body">${esc(int(meta.registrosColetados))} registros, 0 erros de página</span></span></li>
@@ -452,9 +455,10 @@ export default async function Home() {
   /* ================================================================ FONTES (#fontes, faixa escura) */
   const fanin = {
     layout: "fanin",
-    alt: "SRAG, Zika e febre amarela do Ministério da Saúde e a malha e a população do IBGE entram no PostgreSQL e saem no painel.",
+    alt: "SRAG, Zika e febre amarela do Ministério da Saúde, a dengue do InfoDengue e a malha e a população do IBGE entram no PostgreSQL e saem no painel.",
     sources: [
       { label: "SRAG", icon: "ui:landmark", sub: "MS · SIVEP-Gripe" },
+      { label: "Dengue", icon: "ui:landmark", sub: "InfoDengue" },
       { label: "Zika", icon: "ui:landmark", sub: "MS · SINAN" },
       { label: "Febre amarela", icon: "ui:landmark", sub: "MS · SINAN" },
       { label: "Localidades", icon: "ui:map", sub: "IBGE" },
@@ -545,7 +549,7 @@ export default async function Home() {
           <p class="footer__lede">Portal educacional de vigilância em saúde do Projeto Integrador AV2. Não substitui boletins oficiais.</p>
         </div>
         <div class="span-2 footer__col"><h3>Painel</h3><ul><li><a href="/dashboard">Dashboard</a></li><li><a href="/mapa">Mapa</a></li><li><a href="/integracoes">Integrações</a></li><li><a href="/metodologia">Metodologia</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Fontes</h3><ul><li><a href="https://apidadosabertos.saude.gov.br/v1/" rel="noreferrer">MS Dados Abertos</a></li><li><a href="https://servicodados.ibge.gov.br/api/docs" rel="noreferrer">APIs do IBGE</a></li><li><a href="/api/fontes/status">Estado da API</a></li><li><a href="https://github.com/MarcosMatheus24/healthdata-brasil" rel="noreferrer">Código no GitHub</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Fontes</h3><ul><li><a href="https://apidadosabertos.saude.gov.br/v1/" rel="noreferrer">MS Dados Abertos</a></li><li><a href="https://info.dengue.mat.br/services/api/doc" rel="noreferrer">InfoDengue</a></li><li><a href="https://servicodados.ibge.gov.br/api/docs" rel="noreferrer">APIs do IBGE</a></li><li><a href="/api/fontes/status">Estado da API</a></li><li><a href="https://github.com/MarcosMatheus24/healthdata-brasil" rel="noreferrer">Código no GitHub</a></li></ul></div>
         <div class="span-4 footer__col"><h3>Equipe</h3><ul>${equipe
           .map(([n, p]) => `<li>${esc(n)} <span class="muted">· ${esc(p)}</span></li>`)
           .join("")}</ul></div>

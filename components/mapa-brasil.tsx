@@ -193,11 +193,11 @@ export function MapaBrasil({
               </div>
               <div className="flex items-baseline justify-between border-b border-line pb-2">
                 <dt className="text-ink-soft">{def.rotuloObito}{def.metodoColeta === "censo" ? "" : " (estimativa)"}</dt>
-                <dd className="mono text-[0.95rem] font-medium">{linhaAtiva.suprimido ? "suprimido" : int(linhaAtiva.obitosEstimados)}</dd>
+                <dd className="mono text-[0.95rem] font-medium">{!def.temObitos ? "não informado pela fonte" : linhaAtiva.suprimido ? "suprimido" : int(linhaAtiva.obitosEstimados)}</dd>
               </div>
               <div className="flex items-baseline justify-between border-b border-line pb-2">
                 <dt className="text-ink-soft">Letalidade na amostra</dt>
-                <dd className="mono text-[0.95rem] font-medium">{pct(linhaAtiva.letalidadePct, 2)}</dd>
+                <dd className="mono text-[0.95rem] font-medium">{def.temObitos ? pct(linhaAtiva.letalidadePct, 2) : "n/d"}</dd>
               </div>
               <div className="flex items-baseline justify-between">
                 <dt className="text-ink-soft">Cobertura da amostra</dt>

@@ -41,6 +41,7 @@ export function SiteFooter() {
             <h2>Fontes</h2>
             <ul>
               <li><a href="https://apidadosabertos.saude.gov.br/v1/" rel="noreferrer">MS Dados Abertos</a></li>
+              <li><a href="https://info.dengue.mat.br/services/api/doc" rel="noreferrer">InfoDengue</a></li>
               <li><a href="https://servicodados.ibge.gov.br/api/docs" rel="noreferrer">APIs do IBGE</a></li>
               <li><a href="/api/fontes/status">Estado da API</a></li>
             </ul>

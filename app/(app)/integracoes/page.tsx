@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const ENDPOINTS = [
   { metodo: "GET", rota: "/api/fontes/status", desc: "Estado das fontes sem expor segredos" },
   { metodo: "GET", rota: "/api/agravos", desc: "Doenças monitoradas, definição de caso e estado da coleta" },
-  { metodo: "GET", rota: "/api/indicadores?agravo=&ano=&uf=", desc: "Agregados por doença (srag, zika, febreamarela), UF e período" },
+  { metodo: "GET", rota: "/api/indicadores?agravo=&ano=&uf=", desc: "Agregados por doença (srag, dengue, zika, febreamarela), UF e período" },
   { metodo: "GET", rota: "/api/territorios?uf=&codigo=&agravo=", desc: "Códigos IBGE, validação territorial e municípios por doença" },
   { metodo: "POST", rota: "/api/integracoes/validar", desc: "Ação restrita, executada no servidor" },
   { metodo: "GET", rota: "/api/export?agravo=&ano=&uf=", desc: "CSV por doença com proveniência e definição de caso" },
@@ -55,9 +55,9 @@ export default async function IntegracoesPage() {
             Integração oficial, com acesso declarado
           </h1>
           <p className="mt-5 max-w-2xl text-[1rem] leading-relaxed text-ink-soft">
-            Três fontes, três níveis de acesso: dados abertos do Ministério da Saúde, APIs do IBGE e
-            a API restrita do e-SUS Notifica — esta última documentada, mas deliberadamente não
-            habilitada.
+            Quatro fontes, três níveis de acesso: dados abertos do Ministério da Saúde e do
+            InfoDengue, APIs do IBGE e a API restrita do e-SUS Notifica — esta última documentada,
+            mas deliberadamente não habilitada.
           </p>
         </div>
       </header>

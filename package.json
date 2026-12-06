@@ -14,6 +14,7 @@
     "supabase": "node scripts/enviar-supabase.mjs",
     "supabase:teste": "node scripts/enviar-supabase.mjs --dry-run",
     "etl:supabase": "node scripts/etl.mjs --enviar",
+    "etl:dengue": "node scripts/etl.mjs --agravos=dengue",
     "etl:zika": "node scripts/etl.mjs --agravos=zika",
     "etl:febreamarela": "node scripts/etl.mjs --agravos=febreamarela"
   },

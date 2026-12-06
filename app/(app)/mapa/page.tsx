@@ -7,7 +7,7 @@ import { SectionLabel } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Mapa territorial",
   description:
-    "Mapa coroplético das unidades da federação com taxa por 100 mil habitantes de SRAG, Zika e Febre amarela, associação por código IBGE e leitura explícita de incerteza.",
+    "Mapa coroplético das unidades da federação com taxa por 100 mil habitantes de SRAG, Dengue, Zika e Febre amarela, associação por código IBGE e leitura explícita de incerteza.",
 };
 
 export default async function MapaPage({ searchParams }: { searchParams: Promise<{ agravo?: string }> }) {
