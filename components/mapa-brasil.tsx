@@ -191,14 +191,18 @@ export function MapaBrasil({
                 <dt className="text-ink-soft">Taxa por 100 mil hab.</dt>
                 <dd className="mono text-[0.95rem] font-medium">{linhaAtiva.taxaPor100Mil === null ? "não calculável" : taxa(linhaAtiva.taxaPor100Mil)}</dd>
               </div>
-              <div className="flex items-baseline justify-between border-b border-line pb-2">
-                <dt className="text-ink-soft">{def.rotuloObito}{def.metodoColeta === "censo" ? "" : " (estimativa)"}</dt>
-                <dd className="mono text-[0.95rem] font-medium">{!def.temObitos ? "não informado pela fonte" : linhaAtiva.suprimido ? "suprimido" : int(linhaAtiva.obitosEstimados)}</dd>
-              </div>
-              <div className="flex items-baseline justify-between border-b border-line pb-2">
-                <dt className="text-ink-soft">Letalidade na amostra</dt>
-                <dd className="mono text-[0.95rem] font-medium">{def.temObitos ? pct(linhaAtiva.letalidadePct, 2) : "n/d"}</dd>
-              </div>
+              {def.temObitos && (
+                <>
+                  <div className="flex items-baseline justify-between border-b border-line pb-2">
+                    <dt className="text-ink-soft">{def.rotuloObito}{def.metodoColeta === "censo" ? "" : " (estimativa)"}</dt>
+                    <dd className="mono text-[0.95rem] font-medium">{linhaAtiva.suprimido ? "suprimido" : int(linhaAtiva.obitosEstimados)}</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between border-b border-line pb-2">
+                    <dt className="text-ink-soft">Letalidade na amostra</dt>
+                    <dd className="mono text-[0.95rem] font-medium">{pct(linhaAtiva.letalidadePct, 2)}</dd>
+                  </div>
+                </>
+              )}
               <div className="flex items-baseline justify-between">
                 <dt className="text-ink-soft">Cobertura da amostra</dt>
                 <dd className="mono text-[0.95rem] font-medium">{pct(linhaAtiva.coberturaPct)}</dd>
@@ -207,7 +211,9 @@ export function MapaBrasil({
 
             <p className="mt-5 text-[13px] leading-relaxed text-ink-mute">
               População de referência: {int(linhaAtiva.populacao)} habitantes ({linhaAtiva.populacaoAno}).
-              Estimativa obtida por amostragem sistemática; não é contagem censitária do período.
+              {def.metodoColeta === "censo"
+                ? "Contagem direta da fonte (coleta censitária)."
+                : "Estimativa obtida por amostragem; não é contagem censitária do período."}
             </p>
             <button
               type="button"
@@ -245,9 +251,19 @@ export function MapaBrasil({
               </ul>
             </div>
             <p className="mt-4 border-l-2 border-line-strong pl-3 text-[13px] leading-relaxed text-ink-mute">
-              A associação entre notificação e território usa o código IBGE de residência
-              (<span className="mono">co_mun_res</span>), com fallback para o município de notificação
-              quando o campo está vazio. O nome do município nunca é usado como chave.
+              {def.fonte.id === "INFODENGUE" ? (
+                <>
+                  O InfoDengue já entrega os casos por município (código IBGE em{" "}
+                  <span className="mono">geocode</span>); a UF é estimada a partir dos municípios amostrados.
+                  O nome do município nunca é usado como chave.
+                </>
+              ) : (
+                <>
+                  A associação entre notificação e território usa o código IBGE de residência
+                  (<span className="mono">co_mun_res</span>), com fallback para o município de notificação
+                  quando o campo está vazio. O nome do município nunca é usado como chave.
+                </>
+              )}
             </p>
           </div>
         )}

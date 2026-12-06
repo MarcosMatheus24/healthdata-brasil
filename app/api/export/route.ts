@@ -34,15 +34,13 @@ export async function GET(request: Request) {
   const cabecalhoProveniencia = [
     `# HealthData Brasil — agregado de ${semAcento(def.nomeCompleto)}`,
     `# Definicao de caso: ${semAcento(def.rotuloContagem)}`,
-    def.fonte === "InfoDengue"
-      ? `# Fonte: API do InfoDengue (info.dengue.mat.br) — ${semAcento(def.sistema)} (${def.recurso})`
-      : `# Fonte: API de Dados Abertos do Ministerio da Saude — ${def.sistema} (${def.recurso})`,
+    `# Fonte: ${semAcento(def.fonte.nome)} — ${semAcento(def.sistema)} (${def.fonte.urlBase})`,
     `# Fonte territorial/populacional: IBGE (localidades e agregado 6579)`,
     `# Periodo: ${ano}`,
     `# Data da consulta: ${new Date().toISOString()}`,
     `# Coleta de referencia: ${coleta?.finalizadoEm ?? dados.geradoEm}`,
-    def.unidadeAmostral === "município"
-      ? `# Metodo: ${semAcento(m.tipo)} (${m.registrosColetados} de ${m.universoFonte} municipios; fracao = populacao coberta)`
+    def.fonte.id === "INFODENGUE"
+      ? `# Metodo: ${semAcento(m.tipo)} (${m.paginasSolicitadas} municipios, uma requisicao cada)`
       : `# Metodo: ${semAcento(m.tipo)} (${m.paginasSolicitadas} paginas de ${m.limitePorPagina} registros)`,
     `# Fracao amostral: ${(m.fracaoAmostral * 100).toFixed(2)}%`,
     m.fracaoAmostral >= 0.999
@@ -83,7 +81,7 @@ export async function GET(request: Request) {
         l.populacaoAno ?? "",
         l.suprimido ? "" : l.notificacoesAmostra,
         l.suprimido ? "" : l.notificacoesEstimadas,
-        l.suprimido ? "" : l.obitosEstimados ?? "",
+        l.suprimido ? "" : l.obitosEstimados,
         l.taxaPor100Mil ?? "",
         l.taxaObitosPor100Mil ?? "",
         l.letalidadePct ?? "",

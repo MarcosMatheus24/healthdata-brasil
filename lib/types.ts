@@ -54,7 +54,7 @@ export type SragUF = {
   municipiosAmostra: MunicipioAmostra[];
 };
 
-/** Mesmo formato para qualquer agravo: SRAG, Dengue, Zika, Febre amarela. */
+/** Mesmo formato para qualquer agravo: SRAG, Zika, Febre amarela. */
 export type AgravoUF = SragUF;
 
 export type EstadoColeta = "coletado" | "pendente" | "erro";
@@ -172,9 +172,8 @@ export type LinhaIndicador = {
   suprimido: boolean;
   notificacoesAmostra: number;
   notificacoesEstimadas: number;
-  /** null quando a fonte não informa óbitos (ex.: InfoDengue). */
-  obitosAmostra: number | null;
-  obitosEstimados: number | null;
+  obitosAmostra: number;
+  obitosEstimados: number;
   utiAmostra: number;
   taxaPor100Mil: number | null;
   taxaObitosPor100Mil: number | null;

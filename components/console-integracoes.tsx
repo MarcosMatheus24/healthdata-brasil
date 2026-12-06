@@ -130,7 +130,7 @@ export function ConsoleIntegracoes({ recursoInicial = "srag" }: { recursoInicial
             className="mono border border-line-strong px-3 py-2 text-[13px] transition-colors hover:border-brand focus:border-brand focus:outline-none"
           >
             <option value="srag">SRAG 2019-2026 · MS</option>
-            <option value="dengue">Dengue · InfoDengue (alertcity)</option>
+            <option value="dengue">Dengue · InfoDengue (Rio de Janeiro, 4 semanas)</option>
             <option value="zika">Zika · MS (SINAN)</option>
             <option value="febreamarela">Febre amarela (humanos) · MS</option>
             <option value="populacao">População residente · IBGE</option>

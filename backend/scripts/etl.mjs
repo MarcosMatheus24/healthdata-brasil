@@ -6,14 +6,15 @@
  *  1. API de Dados Abertos do Ministério da Saúde (DEMAS/SVSA)
  *     - SRAG ............ GET /vigilancia-e-meio-ambiente/srag-2019-2026        (SIVEP-Gripe)
  *     - Zika ............ GET /arboviroses/zikavirus                            (SINAN)
- *   InfoDengue — https://info.dengue.mat.br
- *     - Dengue .......... GET /api/alertcity (série semanal por município)
  *     - Febre amarela ... GET /arboviroses/febre-amarela-humanos-primatas-nao-humanos
- *  2. API de Localidades e Agregados do IBGE (UFs, municípios, população 6579/9324)
+ *  2. InfoDengue (Fiocruz/FGV) — GET https://info.dengue.mat.br/api/alertcity
+ *     - Dengue .......... casos notificados por semana e município (amostra de municípios por UF)
+ *  3. API de Localidades e Agregados do IBGE (UFs, municípios, população 6579/9324)
  *
  * Uso:
  *   npm run etl                                # todos os agravos
  *   npm run etl -- --agravos=zika,febreamarela # só alguns
+ *   npm run etl -- --agravos=dengue            # só a dengue (InfoDengue)
  *   npm run etl -- --importar=coleta.json      # grava o resultado de uma coleta feita no navegador
  *   npm run etl -- --so-seed                   # só regenera db/seed.sql a partir dos snapshots
  *   npm run etl -- --enviar                    # depois de coletar, envia ao Supabase (precisa de DATABASE_URL)
@@ -24,8 +25,9 @@
  *  - Zika: a rota NÃO informa total, mas aceita nu_ano → um estrato por ano;
  *    universo medido por busca binária; cada ano é coletado inteiro (censo).
  *  - Febre amarela (humanos): poucos milhares de registros → censo da rota.
- *  - Dengue (InfoDengue): sem consulta por UF → amostra estratificada de
- *    municípios por UF com estimador de razão pela população (scripts/infodengue.mjs).
+ *  - Dengue (InfoDengue): uma requisição por município → amostra estratificada por
+ *    UF (capital + municípios sorteados) e estimador de razão pela população
+ *    (detalhes em scripts/coleta-infodengue.mjs).
  *  - O modo do `offset` (página × índice de registro) é detectado a cada coleta:
  *    a API mudou de comportamento e o modo errado gera páginas sobrepostas.
  *  - `campos=` não é usado: em várias rotas o servidor estoura o tempo (502).
@@ -58,8 +60,8 @@ import {
   perfilGlobal,
   somaVerificacao,
 } from "./coleta-nucleo.mjs";
-import { INFODENGUE_BASE, INFODENGUE_ROTA, agregar, coletarSeries, planoAmostral } from "./infodengue.mjs";
 import { enviarParaBanco } from "./enviar-supabase.mjs";
+import { coletarDengueInfoDengue, INFODENGUE_BASE, INFODENGUE_ROTA } from "./coleta-infodengue.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -70,8 +72,6 @@ const DB_DIR = process.env.ETL_DB_OUT ? path.resolve(process.env.ETL_DB_OUT) : p
 // MS_BASE permite apontar para um espelho ou servidor de teste.
 const MS_BASE = process.env.MS_BASE || "https://apidadosabertos.saude.gov.br";
 const IBGE_BASE = "https://servicodados.ibge.gov.br/api";
-// INFODENGUE_URL permite apontar para um espelho ou servidor de teste.
-const INFODENGUE_URL = process.env.INFODENGUE_URL || INFODENGUE_BASE;
 
 export const RECURSOS = {
   srag: "/vigilancia-e-meio-ambiente/srag-2019-2026",
@@ -85,16 +85,6 @@ const PAGINAS = {
   zikaPorAno: Number(process.env.ZIKA_PAGES_POR_ANO || 80),
 };
 const CONCURRENCY = Number(process.env.ETL_CONCURRENCY || 4);
-/** Dengue (InfoDengue): desenho amostral de municípios. Ver scripts/infodengue.mjs. */
-const DENGUE = {
-  anoInicial: Number(process.env.DENGUE_ANO_INICIAL || 2020),
-  // 50%: erro médio ~5% por UF-ano contra o censo (validado em SE, ES e GO, 12/2026); 10% dava ~15%.
-  fracao: Number(process.env.DENGUE_FRACAO || 0.5),
-  corteCerto: Number(process.env.DENGUE_CORTE_POP || 100000),
-  minimo: Number(process.env.DENGUE_MINIMO_UF || 5),
-  /** Restringe a coleta a algumas UFs (ex.: "SE,ES"), útil para validar o estimador. */
-  ufs: process.env.DENGUE_UFS ? process.env.DENGUE_UFS.split(",").map((s) => s.trim().toUpperCase()) : null,
-};
 const ANO_ATUAL = new Date().getFullYear();
 // 2001 = 1º ano da estimativa IBGE 6579 por UF; febre amarela usa a série histórica.
 const ANOS_POPULACAO = Array.from({ length: ANO_ATUAL - 2001 + 1 }, (_, i) => 2001 + i);
@@ -352,121 +342,20 @@ async function coletarFebreAmarela(ctx) {
   );
 }
 
-/* ---------------------------------------------------------------- Dengue: InfoDengue, amostra de municípios */
+/* ---------------------------------------------------------------- Dengue (InfoDengue) */
 
-/** População residente estimada por município (IBGE 6579), do ano mais recente publicado. */
-async function populacaoMunicipal() {
-  for (let ano = ANO_ATUAL; ano >= ANO_ATUAL - 4; ano--) {
-    try {
-      const { data } = await getJson(`${IBGE_BASE}/v3/agregados/6579/periodos/${ano}/variaveis/9324?localidades=N6[all]`, { timeoutMs: 180000 });
-      const serie = data?.[0]?.resultados?.[0]?.series ?? [];
-      const pop = new Map();
-      for (const s of serie) {
-        const v = num(s.serie?.[String(ano)]);
-        if (v) pop.set(String(s.localidade.id), v);
-      }
-      if (pop.size > 5000) return { ano, pop };
-    } catch {
-      /* tenta o ano anterior */
-    }
-  }
-  throw new Error("IBGE: população municipal indisponível (agregado 6579, nível N6)");
-}
-
-/**
- * Dengue pela API do InfoDengue. A rota do Ministério (/arboviroses/dengue) não
- * alcança os anos recentes; o InfoDengue publica séries semanais por município.
- * Como não há consulta por UF, a coleta é uma amostra estratificada de municípios
- * (capitais e municípios ≥ 100 mil hab. inteiros + amostra sistemática dos demais),
- * com estimador de razão pela população. Métrica: casprov (casos prováveis).
- */
 async function coletarDengue(ctx) {
-  const anoIni = DENGUE.anoInicial;
-  log(`Dengue (InfoDengue) — ${anoIni} a ${ANO_ATUAL}, amostra de municípios`);
-  const iniciadoEm = new Date().toISOString();
-  const { ano: anoPop, pop } = await populacaoMunicipal();
-  const municipios = ctx.municipios
-    .map((m) => ({ ...m, populacao: pop.get(String(m.codigo)) ?? 0 }))
-    .filter((m) => m.populacao > 0 && (!DENGUE.ufs || DENGUE.ufs.includes(m.ufSigla)));
-  if (municipios.length < (DENGUE.ufs ? 1 : 5000)) throw new Error(`Dengue: só ${municipios.length} municípios com população — índice do IBGE incompleto`);
-
-  const plano = planoAmostral(municipios, DENGUE);
-  const codigos = plano.flatMap((p) => [...p.certos, ...p.amostra].map((m) => String(m.codigo)));
-  const certos = plano.reduce((s, p) => s + p.certos.length, 0);
-  log(`  população ${anoPop} · ${municipios.length} municípios · consulta ${codigos.length} (${certos} no estrato certo, ${codigos.length - certos} sorteados)`);
-
-  const series = await coletarSeries(codigos, { base: INFODENGUE_URL, anoIni, anoFim: ANO_ATUAL, concorrencia: CONCURRENCY, log: coletaLog });
-  const falhas = [...series.entries()].filter(([, r]) => r.erro).map(([codigo, r]) => ({ codigo, erro: r.erro }));
-  if (falhas.length > codigos.length * 0.2) {
-    throw new Error(`InfoDengue: ${falhas.length} de ${codigos.length} municípios falharam (ex.: ${falhas[0].erro})`);
-  }
-  const amostraLinhas = [...series.values()].find((r) => r.linhas?.length)?.linhas ?? [];
-  const camposFonte = Object.keys(amostraLinhas[0] ?? {}).sort();
-  if (!camposFonte.includes("casprov") || !camposFonte.includes("SE")) {
-    throw new Error(`InfoDengue: schema não reconhecido (campos: ${camposFonte.join(", ") || "nenhum"})`);
-  }
-
-  const { compacto, estratos } = agregar(plano, series, { anoMinimo: anoIni, anoMaximo: ANO_ATUAL });
-  const popTotal = municipios.reduce((s, m) => s + m.populacao, 0);
-  const popConsultada = municipios.filter((m) => series.get(String(m.codigo))?.linhas).reduce((s, m) => s + m.populacao, 0);
-  const fracaoPop = popTotal > 0 ? popConsultada / popTotal : 0;
-  const ufs = expandir(compacto, { ufsInfo: ctx.ufs, municipios: ctx.municipios, fracao: fracaoPop }).map((u) => ({
-    ...u,
-    // séries municipais são observadas (não estimadas): o valor do município é o próprio
-    municipiosAmostra: u.municipiosAmostra.map((m) => ({ ...m, estimado: m.amostra })),
-  }));
-  if (!ufs.length) throw new Error("Dengue: nenhuma UF com casos prováveis no período");
-
-  const coletados = estratos.reduce((s, e) => s + e.coletados, 0);
-  const erros = estratos.reduce((s, e) => s + e.erros, 0);
-  const agora = new Date().toISOString();
-  const metodologia = {
-    tipo: "amostragem estratificada de municípios por UF (estimador de razão pela população)",
-    unidadeAmostral: "município",
-    limitePorPagina: 0,
-    paginasSolicitadas: codigos.length,
-    paginasTotais: municipios.length,
-    passo: Math.round(1 / DENGUE.fracao),
-    registrosColetados: coletados,
-    universoFonte: municipios.length,
-    fracaoAmostral: Number(fracaoPop.toFixed(6)),
-    fracaoAmostralDescricao: "população dos municípios consultados ÷ população total",
-    periodoObservado: { min: compacto.q.min, max: compacto.q.max },
-    estimativa:
-      "UF = soma do estrato certo (capital e municípios ≥ corte) + soma da amostra × (população do estrato amostrado ÷ população dos municípios consultados)",
-    referenciaTemporal: "semana epidemiológica (SE) do InfoDengue; mês pelo meio da semana",
-    desenho: { corteCerto: DENGUE.corteCerto, fracao: DENGUE.fracao, minimoPorUf: DENGUE.minimo, anoPopulacao: anoPop },
-    estratos,
-  };
-  escreverAgravo("dengue", {
-    agravo: "dengue",
-    estado: "coletado",
-    mensagem: null,
-    geradoEm: agora,
-    metodologia,
-    coleta: {
-      agravo: "dengue",
-      fonte: "INFODENGUE",
-      recurso: INFODENGUE_ROTA,
-      parametros: { disease: "dengue", ew_start: 1, ew_end: 53, ey_start: anoIni, ey_end: ANO_ATUAL, municipios: codigos.length },
-      iniciadoEm,
-      finalizadoEm: agora,
-      httpStatus: erros ? 207 : 200,
-      paginas: [],
-      registros: coletados,
-      totalFonte: municipios.length,
-      fracaoAmostral: metodologia.fracaoAmostral,
-      status: erros ? "parcial" : "sucesso",
-      origemColeta: "etl",
-      falhas: falhas.slice(0, 20),
-    },
-    registrosLidos: compacto.q.lidos,
-    camposFonte,
-    qualidade: compacto.q,
-    perfilGlobal: null,
-    ufs,
+  log("Dengue (InfoDengue — amostra de municípios por UF)");
+  const populacao = JSON.parse(fs.readFileSync(path.join(SNAP_DIR, "populacao.json"), "utf8"));
+  const dados = await coletarDengueInfoDengue({
+    ufs: ctx.ufs,
+    municipios: ctx.municipios,
+    populacao,
+    anoInicial: 2015,
+    anoFinal: ANO_ATUAL,
+    log: coletaLog,
   });
-  log(`  dengue: ${coletados} municípios · ${erros} falhas · ${ufs.length} UFs · ${(fracaoPop * 100).toFixed(1)}% da população consultada`);
+  escreverAgravo("dengue", dados);
 }
 
 /**
@@ -586,6 +475,18 @@ const FONTES = [
     granularidade: "notificação individual (microdado) agregada por UF e mês",
   },
   {
+    id: "INFODENGUE",
+    nome: "InfoDengue (Fiocruz/FGV) — API alertcity",
+    orgao: "Fiocruz / FGV",
+    urlBase: INFODENGUE_BASE,
+    recurso: INFODENGUE_ROTA,
+    documentacao: "https://info.dengue.mat.br/services/api/doc",
+    licenca: "Dados abertos (InfoDengue)",
+    requerAutenticacao: false,
+    atualizacao: "semanal (semana epidemiológica)",
+    granularidade: "município e semana epidemiológica (agregado do SINAN)",
+  },
+  {
     id: "IBGE",
     nome: "API de Localidades, Malhas e Agregados do IBGE",
     orgao: "IBGE",
@@ -595,18 +496,6 @@ const FONTES = [
     requerAutenticacao: false,
     atualizacao: "anual (estimativas populacionais)",
     granularidade: "UF e município",
-  },
-  {
-    id: "INFODENGUE",
-    nome: "API do InfoDengue (alertcity)",
-    orgao: "InfoDengue (Fiocruz / FGV EMAp)",
-    urlBase: INFODENGUE_BASE,
-    recurso: INFODENGUE_ROTA,
-    documentacao: "https://info.dengue.mat.br/services/api/doc",
-    licenca: "Dados abertos (InfoDengue)",
-    requerAutenticacao: false,
-    atualizacao: "semanal",
-    granularidade: "município × semana epidemiológica",
   },
   {
     id: "ESUS_NOTIFICA",
@@ -744,7 +633,7 @@ function argumentos(argv) {
     if (arg === "--enviar") a.enviar = true;
     if (arg === "--so-enviar") a.soEnviar = true;
     const m = arg.match(/^--agravos=(.+)$/);
-    if (m) a.agravos = m[1].split(",").map((s) => s.trim().toLowerCase().replace("febre-amarela", "febreamarela").replace("zikavirus", "zika"));
+    if (m) a.agravos = m[1].split(",").map((s) => s.trim().toLowerCase().replace("febre-amarela", "febreamarela").replace("zikavirus", "zika").replace("infodengue", "dengue"));
     const i = arg.match(/^--importar=(.+)$/);
     if (i) a.importar = i[1];
   }

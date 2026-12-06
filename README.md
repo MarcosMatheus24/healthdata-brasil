@@ -1,6 +1,6 @@
 # HealthData Brasil
 
-Portal educacional de vigilância em saúde que integra a **API de Dados Abertos do Ministério da Saúde** (SRAG, Zika e Febre amarela), a **API do InfoDengue** (dengue) e as **APIs do IBGE** (localidades, malha territorial e população residente) para produzir indicadores agregados por unidade da federação — com proveniência declarada, validação de schema, estados de interface explícitos e exportação em CSV.
+Portal educacional de vigilância em saúde que integra a **API de Dados Abertos do Ministério da Saúde** (SRAG, Zika e Febre amarela), a **API do InfoDengue** (dengue, Fiocruz/FGV) e as **APIs do IBGE** (localidades, malha territorial e população residente) para produzir indicadores agregados por unidade da federação — com proveniência declarada, validação de schema, estados de interface explícitos e exportação em CSV.
 
 > **Projeto Integrador — AV2 · Vigilância em Saúde**
 > Os números publicados são **estimativas amostrais** produzidas por este projeto. Não são boletins oficiais e não servem para decisão clínica.
@@ -44,7 +44,7 @@ Navegador ──► Vercel (Next.js, front)  ──/api/*──►  Render (Node
 ## Páginas
 
 - `/` — apresentação, indicadores-chave, pipeline, fontes e equipe
-- `/dashboard` — filtro de **doença**, ano, UF e métrica; ranking, série mensal, perfis, tabela e exportação CSV (`/dashboard?agravo=dengue`)
+- `/dashboard` — filtro de **doença**, ano, UF e métrica; ranking, série mensal, perfis, tabela e exportação CSV (`/dashboard?agravo=zika`)
 - `/mapa` — coroplético das 27 UFs por doença, com painel lateral, qualidade territorial e hachura para "sem dados" (`/mapa?agravo=zika`)
 - `/integracoes` — estado das fontes, console de validação real (7 estados), checklist de conexão e catálogo da API
 - `/metodologia` — fórmula dos indicadores, amostragem, inconsistências do arquivo, LGPD, limites, glossário e referências
@@ -68,8 +68,8 @@ Cada doença declara **o que conta como caso** — e esse rótulo aparece em tod
 | Doença | O que é contado | Recurso | Coleta | Situação |
 | --- | --- | --- | --- | --- |
 | SRAG | Notificações de SRAG hospitalizada (SIVEP-Gripe) | `/vigilancia-e-meio-ambiente/srag-2019-2026` | Amostragem sistemática | ✅ dados reais |
+| Dengue | Casos prováveis (`casprov`: notificações exceto descartadas), por semana epidemiológica | InfoDengue `https://info.dengue.mat.br/api/alertcity` ([doc](https://info.dengue.mat.br/services/api/doc)) | Amostra estratificada: capital + 10 municípios por UF (sistemática por código IBGE), 287 municípios, 2015–2026; estimador de razão pela população | ✅ dados reais (06/12/2026) |
 | Zika | Casos prováveis: notificações do SINAN exceto descartadas (`classi_fin` 2) | `/arboviroses/zikavirus` | Censo por ano (`nu_ano`), 225.752 registros 2019–2026 | ✅ dados reais (27/11/2026) |
-| Dengue | Casos prováveis (`casprov`) das séries semanais por município | InfoDengue `/api/alertcity` | Amostra estratificada de municípios por UF, 2020–2026 (ver abaixo) | ✅ dados reais (12/2026) |
 | Febre amarela | Casos humanos confirmados, por local provável de infecção | `/arboviroses/febre-amarela-humanos-primatas-nao-humanos` | Censo, 2.913 registros 1994–2026 | ✅ dados reais (27/11/2026) |
 
 Doença sem coleta aparece como **"aguardando coleta"** ou **"coleta falhou"** com o motivo: a API responde
@@ -81,36 +81,12 @@ Doença sem coleta aparece como **"aguardando coleta"** ou **"coleta falhou"** c
 cd backend
 npm run etl                          # todas as doenças + IBGE + seed
 npm run etl -- --agravos=zika        # só uma (srag, dengue, zika, febreamarela)
+npm run etl:dengue                   # só a dengue (InfoDengue, ~1 min)
 npm run etl -- --importar=coleta.json  # resultado de uma coleta feita no navegador
 npm run seed                         # só regenera db/seed.sql a partir dos snapshots
 ```
 
 Se a sua rede não alcança a API do MS, colete pelo navegador: `backend/scripts/coleta-navegador.md`.
-
-### Dengue pelo InfoDengue
-
-A rota de dengue do MS (`/arboviroses/dengue`) não alcança os anos recentes: não informa o total, o filtro
-`nu_ano` devolve 502 e a latência cresce com o `offset` até o corte de 60 s. A dengue vem da
-[API do InfoDengue](https://info.dengue.mat.br/services/api/doc), que publica uma série semanal **por
-município** (não há consulta por UF). O coletor (`scripts/infodengue.mjs`) faz uma amostra estratificada:
-
-- **estrato certo**: capital e municípios com ≥ 100 mil habitantes, todos consultados;
-- **estrato amostrado**: os demais municípios da UF, ordenados por população, em amostra sistemática de 50%;
-- **estimativa da UF** = estrato certo + soma da amostra × (população do estrato ÷ população dos municípios consultados).
-
-Na coleta de 12/2026: 2.961 de 5.571 municípios, 79% da população, 0 falhas, ~2 min. Validação contra o
-censo de SE, ES e GO (UF-anos com ≥ 500 casos): erro médio de 14,7% com 10% de amostra, 9,6% com 25% e
-5,6% com 50%; o pior caso (Sergipe, poucos casos concentrados) passou de 30% em todas as frações.
-A fonte não traz óbitos nem perfil individual: letalidade e perfis aparecem como "não disponível".
-
-```bash
-npm run etl:dengue                               # amostra padrão (50%)
-DENGUE_FRACAO=1 npm run etl:dengue               # censo de todos os municípios
-DENGUE_UFS=SE,ES DENGUE_FRACAO=1 npm run etl:dengue  # só algumas UFs (validação)
-```
-
-Variáveis: `DENGUE_FRACAO`, `DENGUE_CORTE_POP` (100000), `DENGUE_MINIMO_UF` (5), `DENGUE_ANO_INICIAL` (2020),
-`INFODENGUE_URL`. No Node 22, se a rede exige proxy, rode com `NODE_USE_ENV_PROXY=1`.
 
 ### O que a API do MS faz diferente da documentação
 

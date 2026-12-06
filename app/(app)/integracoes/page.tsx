@@ -61,9 +61,9 @@ export default async function IntegracoesPage() {
             Integração oficial, com acesso declarado
           </h1>
           <p className="mt-5 max-w-2xl text-[1rem] leading-relaxed text-ink-soft">
-            Quatro fontes, três níveis de acesso: dados abertos do Ministério da Saúde e do
-            InfoDengue, APIs do IBGE e a API restrita do e-SUS Notifica — esta última documentada,
-            mas deliberadamente não habilitada.
+            Três fontes, três níveis de acesso: dados abertos do Ministério da Saúde, APIs do IBGE e
+            a API restrita do e-SUS Notifica — esta última documentada, mas deliberadamente não
+            habilitada.
           </p>
         </div>
       </header>
@@ -218,7 +218,7 @@ export default async function IntegracoesPage() {
 
           <div className="mt-6">
             <ProvenanceBar
-              fonte="MS Dados Abertos + IBGE"
+              fonte="MS Dados Abertos + InfoDengue + IBGE"
               periodo={`${base.meta.metodologia.periodoObservado.min} → ${base.meta.metodologia.periodoObservado.max}`}
               cobertura={pct(base.meta.metodologia.fracaoAmostral * 100, 2)}
               coleta={dataHora(coleta?.finalizadoEm ?? base.meta.geradoEm)}

@@ -22,7 +22,7 @@ const PIPELINE = [
   ["Interface", "Filtros de ano, UF e métrica. Nenhuma chamada direta à fonte oficial."],
   ["API própria", "Rotas /api/* com contrato estável, cache de 60 s e resposta normalizada."],
   ["Serviço no servidor", "Adaptador com timeout, retry único e validação de schema."],
-  ["Fonte oficial", "MS Dados Abertos (SRAG) e IBGE (localidades, malha, população)."],
+  ["Fonte oficial", "MS Dados Abertos (SRAG, Zika, Febre amarela), InfoDengue (dengue) e IBGE (localidades, malha, população)."],
   ["Normalização", "Datas, códigos IBGE, categorias e tipos padronizados."],
   ["Banco / cache", "Postgres (Supabase), lido pelo back-end; snapshot versionado como reserva."],
   ["Indicadores", "Taxas, letalidade e cobertura calculadas no servidor."],
@@ -168,12 +168,16 @@ export default async function MetodologiaPage() {
                     <div>
                       <dt className="kicker">Método</dt>
                       <dd className="mt-0.5 text-ink-soft">
-                        {a.metodoColeta === "censo" ? "Censo (todas as páginas)" : "Amostragem sistemática"}
+                        {a.metodoColeta === "censo"
+                          ? "Censo (todas as páginas)"
+                          : a.fonte.id === "INFODENGUE"
+                            ? "Amostra estratificada de municípios (capital + sistemática por UF)"
+                            : "Amostragem sistemática"}
                       </dd>
                     </div>
                     <div className="sm:col-span-2">
                       <dt className="kicker">Recurso</dt>
-                      <dd className="mono mt-0.5 break-all text-[13px] text-ink-mute">{a.recurso}</dd>
+                      <dd className="mono mt-0.5 break-all text-[13px] text-ink-mute">{a.fonte.curta} · {a.recurso}</dd>
                     </div>
                     <div className="sm:col-span-2">
                       <dt className="kicker">Referência temporal</dt>
@@ -199,11 +203,7 @@ export default async function MetodologiaPage() {
               total de registros, o universo é medido por busca binária de páginas e a amostra é
               estratificada por ano. Febre amarela é coletada inteira (censo): são casos humanos
               confirmados, localizados pelo local provável de infecção. A regra de supressão
-              (&lt; 5 registros) esconde UFs com contagens muito baixas. Dengue vem do InfoDengue,
-              que publica uma série semanal por município: capitais e municípios com 100 mil
-              habitantes ou mais entram inteiros, metade dos demais é sorteada por UF e o total é
-              expandido pela população (estimador de razão). Contra o censo de três UFs, o erro médio
-              foi de ~5% por UF e ano. A fonte não traz óbitos nem perfil individual.
+              (&lt; 5 registros) esconde UFs com contagens muito baixas.
             </NotaMetodologica>
           </div>
         </section>
@@ -405,6 +405,7 @@ export default async function MetodologiaPage() {
           <ul className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface px-4">
             {[
               ["API de Dados Abertos do Ministério da Saúde", "https://apidadosabertos.saude.gov.br/v1/"],
+              ["API do InfoDengue (Fiocruz/FGV) — alertcity", "https://info.dengue.mat.br/services/api/doc"],
               ["Manual de utilização da API e-SUS Notifica (DATASUS)", "https://datasus.saude.gov.br/wp-content/uploads/2022/02/Manual-de-Utilizacao-da-API-e-Sus-Notifica.pdf"],
               ["API de Localidades do IBGE", "https://servicodados.ibge.gov.br/api/docs/localidades"],
               ["API de Agregados do IBGE", "https://servicodados.ibge.gov.br/api/docs/agregados?versao=3"],

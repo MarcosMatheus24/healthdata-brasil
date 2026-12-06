@@ -1,4 +1,4 @@
-import { AGRAVOS, AGRAVO_IDS, type AgravoId } from "@/lib/agravos";
+import { AGRAVOS, AGRAVO_IDS, FONTE_INFODENGUE, type AgravoId } from "@/lib/agravos";
 import type {
   DadosAgravo,
   LinhaIndicador,
@@ -129,7 +129,6 @@ export function linhasIndicadores(
   const dados = dadosAgravo(base, agravo);
   const ano = opts.ano ?? anosDisponiveis(base, agravo)[0] ?? 2025;
   const fracao = dados.metodologia?.fracaoAmostral || 1;
-  const temObitos = AGRAVOS[agravo].temObitos;
 
   return dados.ufs
     .filter((u) => !opts.uf || opts.uf === "BR" || u.ufSigla === opts.uf)
@@ -151,8 +150,10 @@ export function linhasIndicadores(
           : 0;
       const taxa =
         !suprimido && pop.valor && pop.valor > 0 ? Number(((notificacoesEstimadas / pop.valor) * 100000).toFixed(2)) : null;
+      // Fonte sem óbitos (InfoDengue): taxa de óbitos e letalidade "não se aplicam" — nunca 0%.
+      const semObitos = !AGRAVOS[agravo].temObitos;
       const taxaObitos =
-        temObitos && !suprimido && pop.valor && pop.valor > 0 ? Number(((obitosEstimados / pop.valor) * 100000).toFixed(2)) : null;
+        !semObitos && !suprimido && pop.valor && pop.valor > 0 ? Number(((obitosEstimados / pop.valor) * 100000).toFixed(2)) : null;
       return {
         ufSigla: u.ufSigla,
         ufNome: u.ufNome,
@@ -164,13 +165,13 @@ export function linhasIndicadores(
         suprimido,
         notificacoesAmostra,
         notificacoesEstimadas,
-        obitosAmostra: temObitos ? obitosAno ?? u.obitosAmostra : null,
-        obitosEstimados: temObitos ? obitosEstimados : null,
+        obitosAmostra: obitosAno ?? u.obitosAmostra,
+        obitosEstimados,
         utiAmostra: u.utiAmostra,
         taxaPor100Mil: taxa,
         taxaObitosPor100Mil: taxaObitos,
         letalidadePct:
-          temObitos && !suprimido && notificacoesEstimadas > 0 ? Number(((obitosEstimados / notificacoesEstimadas) * 100).toFixed(2)) : null,
+          !semObitos && !suprimido && notificacoesEstimadas > 0 ? Number(((obitosEstimados / notificacoesEstimadas) * 100).toFixed(2)) : null,
         coberturaPct: Number(((u.amostra / Math.max(1, u.estimado)) * 100).toFixed(2)),
       };
     })
@@ -223,12 +224,14 @@ export function statusFontes(base: Base): StatusFonte[] {
   const fonteMs = base.meta.fontes.find((f) => f.id === "MS_DADOS_ABERTOS");
   const fonteIbge = base.meta.fontes.find((f) => f.id === "IBGE");
   const fonteEsus = base.meta.fontes.find((f) => f.id === "ESUS_NOTIFICA");
-  const dengue = dadosAgravo(base, "dengue");
-  const dengueOk = agravoDisponivel(base, "dengue");
 
-  const doMs = AGRAVO_IDS.filter((id) => AGRAVOS[id].fonte === "MS Dados Abertos");
+  // Agravos do Ministério da Saúde (a dengue vem do InfoDengue e tem a sua própria linha de status).
+  const doMs = AGRAVO_IDS.filter((id) => AGRAVOS[id].fonte.id === "MS_DADOS_ABERTOS");
   const coletados = doMs.filter((id) => agravoDisponivel(base, id)).map((id) => AGRAVOS[id].nome);
   const pendentes = doMs.filter((id) => !agravoDisponivel(base, id)).map((id) => AGRAVOS[id].nome);
+  const dengue = dadosAgravo(base, "dengue");
+  const coletaDengue = dengue.coleta;
+  const dengueOk = agravoDisponivel(base, "dengue");
 
   const status: StatusFonte[] = [
     {
@@ -253,6 +256,21 @@ export function statusFontes(base: Base): StatusFonte[] {
         .join(" "),
     },
     {
+      id: "INFODENGUE",
+      nome: FONTE_INFODENGUE.nome,
+      orgao: "Fiocruz / FGV",
+      urlBase: FONTE_INFODENGUE.urlBase,
+      estado: dengueOk && coletaDengue?.status !== "erro" ? "conectado" : dengue.estado === "erro" ? "erro" : "nao_configurada",
+      requerAutenticacao: false,
+      ultimaColeta: coletaDengue?.finalizadoEm ?? dengue.geradoEm ?? null,
+      httpStatus: coletaDengue?.httpStatus ?? null,
+      registros: coletaDengue?.registros ?? null,
+      totalFonte: coletaDengue?.totalFonte ?? null,
+      observacao: dengueOk && coletaDengue
+        ? `Dengue: amostra de ${coletaDengue.registros.toLocaleString("pt-BR")} municípios de ${coletaDengue.totalFonte.toLocaleString("pt-BR")} (capital + amostragem sistemática por UF), séries semanais desde 2015.`
+        : dengue.mensagem ?? "Dengue aguardando a primeira coleta.",
+    },
+    {
       id: "IBGE",
       nome: fonteIbge?.nome ?? "API de Localidades e Agregados do IBGE",
       orgao: "IBGE",
@@ -264,21 +282,6 @@ export function statusFontes(base: Base): StatusFonte[] {
       registros: base.ufs.length,
       totalFonte: base.ufs.length,
       observacao: `Territórios (${base.ufs.length} UFs) e população residente estimada por ano.`,
-    },
-    {
-      id: "INFODENGUE",
-      nome: "API do InfoDengue (alertcity)",
-      orgao: "InfoDengue (Fiocruz / FGV EMAp)",
-      urlBase: "https://info.dengue.mat.br",
-      estado: dengueOk ? "conectado" : dengue.estado === "erro" ? "erro" : "nao_configurada",
-      requerAutenticacao: false,
-      ultimaColeta: dengue.coleta?.finalizadoEm ?? null,
-      httpStatus: dengue.coleta?.httpStatus ?? null,
-      registros: dengue.coleta?.registros ?? null,
-      totalFonte: dengue.coleta?.totalFonte ?? null,
-      observacao: dengueOk
-        ? `Dengue: séries semanais de ${(dengue.coleta?.registros ?? 0).toLocaleString("pt-BR")} de ${(dengue.coleta?.totalFonte ?? 0).toLocaleString("pt-BR")} municípios (amostra estratificada por UF), ${((dengue.metodologia?.fracaoAmostral ?? 0) * 100).toFixed(1)}% da população.`
-        : dengue.mensagem ?? "Aguardando a primeira coleta.",
     },
     {
       id: "ESUS_NOTIFICA",
@@ -341,8 +344,7 @@ export function coberturaGlobal(base: Base): number {
 export function resumoNacional(base: Base, ano: number, agravo: AgravoId = "srag") {
   const linhas = linhasIndicadores(base, { ano, agravo });
   const notificacoes = linhas.reduce((s, l) => s + l.notificacoesEstimadas, 0);
-  const temObitos = AGRAVOS[agravo].temObitos;
-  const obitos = temObitos ? linhas.reduce((s, l) => s + (l.obitosEstimados ?? 0), 0) : null;
+  const obitos = linhas.reduce((s, l) => s + l.obitosEstimados, 0);
   // Denominador nacional = população de TODAS as UFs, não só das que tiveram casos
   // (em doenças raras, somar só as UFs com casos inflaria a taxa "Brasil").
   const pops = base.ufs.map((u) => populacaoDaUf(base, u.codigo, ano).valor);
@@ -352,7 +354,7 @@ export function resumoNacional(base: Base, ano: number, agravo: AgravoId = "srag
     obitos,
     populacao,
     taxaPor100Mil: populacao > 0 ? Number(((notificacoes / populacao) * 100000).toFixed(2)) : null,
-    letalidadePct: obitos !== null && notificacoes > 0 ? Number(((obitos / notificacoes) * 100).toFixed(2)) : null,
+    letalidadePct: AGRAVOS[agravo].temObitos && notificacoes > 0 ? Number(((obitos / notificacoes) * 100).toFixed(2)) : null,
     ufs: linhas.length,
   };
 }
@@ -361,12 +363,11 @@ export function proveniencia(base: Base, agravo: AgravoId = "srag") {
   const d = dadosAgravo(base, agravo);
   const def = AGRAVOS[agravo];
   return {
-    fonte:
-      def.fonte === "InfoDengue"
-        ? `API do InfoDengue — ${def.sistema} (${def.recurso})`
-        : `API de Dados Abertos do Ministério da Saúde — ${def.sistema} (${def.recurso})`,
-    fonteCurta: def.fonte,
-    unidadeAmostral: def.unidadeAmostral,
+    fonte: `${def.fonte.nome} — ${def.sistema} (${def.recurso})`,
+    fonteCurta: def.fonte.curta,
+    fonteDocumentacao: def.fonte.documentacao,
+    /** O que conta como "registro" na fração amostral (municípios no InfoDengue). */
+    unidadeAmostral: String((d.metodologia as { unidadeAmostral?: string } | null)?.unidadeAmostral ?? "registros"),
     definicao: def.rotuloContagem,
     fonteTerritorial: "IBGE — localidades e população residente estimada",
     coleta: d.coleta?.finalizadoEm ?? d.geradoEm ?? "",

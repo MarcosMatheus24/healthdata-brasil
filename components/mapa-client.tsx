@@ -259,7 +259,7 @@ export function MapaClient({ ufs, inicial, estados }: { ufs: UF[]; inicial: Esta
 
       <div className="mt-10">
         <ProvenanceBar
-          fonte={`Malha e territórios: IBGE · Indicadores: MS Dados Abertos (${def.sistema})`}
+          fonte={`Malha e territórios: IBGE · Indicadores: ${def.fonte.curta} (${def.sistema})`}
           periodo={String(ano)}
           cobertura={pct(cobertura * 100, 2)}
           coleta={dataHora(coleta)}

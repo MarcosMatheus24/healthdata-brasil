@@ -50,7 +50,9 @@ GET /api/territorios, POST /api/integracoes/validar; exportação CSV com proven
   MCP disponível (create_git_project).
 
 ## v2.1 — multiagravo (nov/2026)
-- Catálogo em `lib/agravos.ts` e `backend/src/lib/agravos.ts` (srag, dengue, zika, febreamarela; a dengue saiu da rota do MS, que não alcança os anos recentes, e voltou em 12/2026 pela API do InfoDengue — `backend/scripts/infodengue.mjs`) com definição de caso explícita.
+- Catálogo em `lib/agravos.ts` (srag, dengue, zika, febreamarela) com definição de caso explícita.
+  A dengue saiu da rota do MS (`/arboviroses/dengue` não alcança os anos recentes por offset) e voltou
+  em 06/12/2026 pela API do InfoDengue (ver seção abaixo).
 - Snapshots por doença em `backend/data/snapshot/agravos/*.json` (estado: coletado | pendente | erro).
   SRAG continua em `meta.json` + `srag.json` (formato original preservado).
 - Núcleo de coleta sem dependências de Node em `backend/scripts/coleta-nucleo.mjs` (roda no ETL e no navegador).
@@ -68,3 +70,16 @@ GET /api/territorios, POST /api/integracoes/validar; exportação CSV com proven
 - Febre amarela (humanos): 2.913 registros, 1994–mai/2026, território = local provável de infecção.
 - Campos vazios do SINAN chegam como o texto "nan".
 - Duplicatas idênticas na fonte: ~0,1–0,2% por ano no Zika (registradas em `estratos[].duplicados`).
+
+### Dengue via InfoDengue (06/12/2026)
+- Doc: https://info.dengue.mat.br/services/api/doc · rota `GET https://info.dengue.mat.br/api/alertcity`
+  (`geocode`, `disease`, `format`, `ew_start`, `ew_end`, `ey_start`, `ey_end` — todos obrigatórios).
+- Um município por requisição; o intervalo 2015–2026 inteiro vem em ~1,5 s (≈600 semanas). Erros chegam
+  como texto `[EE] ...` com HTTP 200. Parâmetros extras (ex.: `limit=1`) são ignorados.
+- Campos usados: `SE`, `data_iniSE` (epoch ms), `casprov` (casos prováveis), `casos` (todas as
+  notificações, só auditoria), `pop` (texto), `nivel` (1–4), `transmissao`, `receptivo`.
+- `casprov` bate com os boletins: município de São Paulo 2024 = 650.998 (casos = 1.263.604 notificações).
+- Amostra: capital + 10 municípios por UF (sistemática por código IBGE) = 287 municípios. Estimador de
+  razão: casos_amostra × pop_UF(IBGE) ÷ pop_amostra(InfoDengue). Brasil estimado: 2024 ≈ 7,4 mi
+  (oficial ≈ 6,5 mi), 2023 ≈ 1,44 mi (≈ 1,66 mi), 2019 ≈ 1,86 mi (≈ 1,54 mi).
+- Coletor: `backend/scripts/coleta-infodengue.mjs` (`npm run etl:dengue`; `DENGUE_MUN_POR_UF` muda o tamanho).

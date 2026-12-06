@@ -17,7 +17,7 @@ type Resposta = {
   anosDisponiveis: number[];
   resumo: {
     notificacoes: number;
-    obitos: number | null;
+    obitos: number;
     populacao: number;
     taxaPor100Mil: number | null;
     letalidadePct: number | null;
@@ -37,6 +37,8 @@ type Resposta = {
     fracaoAmostral: number;
     metodo: string;
     origemDados: string;
+    fonteCurta?: string;
+    unidadeAmostral?: string;
   };
 };
 
@@ -288,7 +290,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
           <Stat
             rotulo={`${def.nome} · ${def.unidadeContagem} ${def.metodoColeta === "censo" ? "" : "estimados"} · ${selecionada ? selecionada.ufSigla : "Brasil"}`}
             valor={compacto(selecionada ? selecionada.notificacoesEstimadas : resumo.notificacoes)}
-            nota={`${ano} · ${def.metodoColeta === "censo" ? "" : def.unidadeAmostral === "município" ? "observados nos municípios consultados: " : "amostra de "}${int(selecionada ? selecionada.notificacoesAmostra : linhas.reduce((s, l) => s + l.notificacoesAmostra, 0))} ${def.unidadeAmostral === "município" ? def.unidadeContagem : "registros"}${def.metodoColeta === "censo" ? " (censo)" : ""}`}
+            nota={`${ano} · ${def.metodoColeta === "censo" ? "" : "amostra de "}${int(selecionada ? selecionada.notificacoesAmostra : linhas.reduce((s, l) => s + l.notificacoesAmostra, 0))} registros${def.metodoColeta === "censo" ? " (censo)" : ""}`}
             destaque
           />
           <Stat
@@ -297,20 +299,26 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             unidade="/100k"
             nota={`População ${int(selecionada ? selecionada.populacao : resumo.populacao)} (${selecionada?.populacaoAno ?? ano})`}
           />
-          <Stat
-            rotulo="Letalidade na amostra"
-            valor={def.temObitos ? pct(selecionada ? selecionada.letalidadePct : resumo.letalidadePct, 2) : "n/d"}
-            nota={def.temObitos ? `${def.rotuloObito} ÷ ${def.unidadeContagem} do recorte` : `${def.fonte} não informa óbitos`}
-          />
+          {def.temObitos ? (
+            <Stat
+              rotulo="Letalidade na amostra"
+              valor={pct(selecionada ? selecionada.letalidadePct : resumo.letalidadePct, 2)}
+              nota={`${def.rotuloObito} ÷ ${def.unidadeContagem} do recorte`}
+            />
+          ) : (
+            <Stat
+              rotulo="Letalidade"
+              valor="não se aplica"
+              nota={`${def.fonte.curta} não publica óbitos — não estimamos por fora`}
+            />
+          )}
           <Stat
             rotulo={dados.proveniencia.fracaoAmostral >= 0.999 ? "Cobertura da coleta" : "Cobertura da amostra"}
             valor={pct(selecionada ? selecionada.coberturaPct : (dados.proveniencia.fracaoAmostral * 100), 2)}
             nota={
               dados.proveniencia.fracaoAmostral >= 0.999
                 ? `Coleta censitária: ${int(dados.proveniencia.universoFonte)} registros`
-                : def.unidadeAmostral === "município"
-                  ? `${int(dados.proveniencia.registrosColetados)} de ${int(dados.proveniencia.universoFonte)} municípios · % da população`
-                  : `${int(dados.proveniencia.registrosColetados)} de ${int(dados.proveniencia.universoFonte)} registros da fonte`
+                : `${int(dados.proveniencia.registrosColetados)} de ${int(dados.proveniencia.universoFonte)} ${dados.proveniencia.unidadeAmostral ?? "registros"} da fonte`
             }
           />
         </div>
@@ -361,7 +369,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             </div>
             <div className="mt-5">
               <ProvenanceBar
-                fonte={`${def.fonte} · ${def.sistema}`}
+                fonte={`${def.fonte.curta} · ${def.sistema}`}
                 periodo={`${ano} · ${dados.proveniencia.metodo}`}
                 cobertura={pct(dados.proveniencia.fracaoAmostral * 100, 2)}
                 coleta={dataHora(dados.proveniencia.coleta)}
@@ -371,49 +379,24 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
         </div>
 
         {/* ------------------------------------------------------------- perfis */}
-        {def.temPerfil ? (
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
-          <section className="box box-link p-6">
-            <h2 className="font-display text-xl">{def.rotulosPerfil.classificacao}</h2>
-            <p className="kicker mt-1">
-              {agravo === "srag"
-                ? "Categoria encerrada na ficha de notificação"
-                : agravo === "febreamarela"
-                  ? "Evolução dos casos confirmados (campo obito da fonte)"
-                  : "Todas as notificações lidas, inclusive as fora da definição de caso"}
-            </p>
-            <div className="mt-5">
-              <Distribuicao
-                dados={(agravo === "febreamarela" ? dados.perfil.evolucao : dados.perfil.classificacao) ?? []}
-              />
-            </div>
-          </section>
-          <section className="box box-link p-6">
-            <h2 className="font-display text-xl">Faixa etária</h2>
-            <p className="kicker mt-1">
-              {agravo === "srag"
-                ? "Agrupamento calculado a partir de nu_idade_n e tp_idade"
-                : agravo === "febreamarela"
-                  ? "Idade em anos (campo idade da fonte)"
-                : "Idade decodificada do campo do SINAN (unidade + valor)"}
-            </p>
-            <div className="mt-5">
-              <Distribuicao
-                dados={dados.perfil.faixaEtaria ?? []}
-                cores={["var(--color-brand)", "var(--color-brand-bright)", "var(--color-brand-muted)", "var(--color-accent)", "var(--color-line-strong)", "var(--color-ink-mute)"]}
-              />
-            </div>
-          </section>
+          {def.perfis.map((q, i) => (
+            <section key={`${agravo}-${q.dimensao}`} className="box box-link p-6">
+              <h2 className="font-display text-xl">{q.titulo}</h2>
+              <p className="kicker mt-1">{q.nota}</p>
+              <div className="mt-5">
+                <Distribuicao
+                  dados={dados.perfil[q.dimensao] ?? []}
+                  cores={
+                    i === 1
+                      ? ["var(--color-brand)", "var(--color-brand-bright)", "var(--color-brand-muted)", "var(--color-accent)", "var(--color-line-strong)", "var(--color-ink-mute)"]
+                      : undefined
+                  }
+                />
+              </div>
+            </section>
+          ))}
         </div>
-        ) : (
-          <div className="mt-8 box p-6">
-            <h2 className="font-display text-xl">Perfil dos casos</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-ink-mute">
-              A API do {def.fonte} publica séries agregadas por município e semana, sem dados individuais:
-              classificação final, faixa etária e sexo não estão disponíveis para {def.nome.toLowerCase()}.
-            </p>
-          </div>
-        )}
 
         {/* ------------------------------------------------------------- tabela */}
         <section className="mt-16">

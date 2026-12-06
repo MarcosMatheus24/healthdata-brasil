@@ -76,7 +76,7 @@ export function MonitoramentoAgravos({ cartoes }: { cartoes: CartaoAgravo[] }) {
                   </div>
                   <div>
                     <dt className="kicker text-[13px]">Letalidade</dt>
-                    <dd className="mono mt-0.5 text-[0.85rem] font-medium">{def.temObitos ? pct(c.resumo!.letalidadePct, 2) : "n/d"}</dd>
+                    <dd className="mono mt-0.5 text-[0.85rem] font-medium">{pct(c.resumo!.letalidadePct, 2)}</dd>
                   </div>
                 </dl>
                 <p className="mono mt-3 text-[13px] text-ink-mute">

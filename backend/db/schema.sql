@@ -20,7 +20,7 @@
 -- 1. Catálogo de doenças (agravos)
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS agravo (
-  id              TEXT PRIMARY KEY CHECK (id = upper(id)),   -- SRAG | DENGUE | ZIKA | FEBREAMARELA
+  id              TEXT PRIMARY KEY CHECK (id = upper(id)),   -- SRAG | ZIKA | FEBREAMARELA
   nome            TEXT NOT NULL,
   nome_completo   TEXT NOT NULL,
   definicao_caso  TEXT NOT NULL,                              -- o que conta como "caso"
@@ -35,9 +35,9 @@ INSERT INTO agravo (id, nome, nome_completo, definicao_caso, sistema, recurso, m
   ('SRAG', 'SRAG', 'Síndrome respiratória aguda grave',
    $$Toda notificação de SRAG hospitalizada no SIVEP-Gripe, independentemente do agente etiológico.$$,
    'SIVEP-Gripe', '/vigilancia-e-meio-ambiente/srag-2019-2026', 'amostragem', 2019),
-  ('DENGUE', 'Dengue', 'Dengue',
-   $$Casos prováveis (casprov) das séries semanais por município do InfoDengue; estimativa por amostra de municípios.$$,
-   'InfoDengue (SINAN agregado)', 'https://info.dengue.mat.br/api/alertcity', 'amostragem', 2020),
+  ('DENGUE', 'Dengue', 'Dengue (InfoDengue)',
+   $$Casos prováveis (casprov) por semana epidemiológica (InfoDengue), em municípios amostrados por UF (capital + sistemática) e expandidos pela razão de população.$$,
+   'SINAN agregado por município e semana (InfoDengue)', 'https://info.dengue.mat.br/api/alertcity', 'amostragem', 2015),
   ('ZIKA', 'Zika', 'Zika vírus',
    $$Notificações do SINAN Zika excluindo as descartadas (classi_fin = 2) — caso provável.$$,
    'SINAN Zika', '/arboviroses/zikavirus', 'censo', 2019),

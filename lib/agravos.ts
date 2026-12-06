@@ -30,16 +30,8 @@ export type DefinicaoAgravo = {
   definicao: string;
   sistema: string;
   recurso: string;
-  /** Quem publica os dados (cartões de proveniência). */
-  fonte: string;
   metodoColeta: "amostragem" | "censo";
-  /** O que é sorteado na amostra ("registro" no SINAN/SIVEP, "município" no InfoDengue). */
-  unidadeAmostral: string;
-  /** A fonte informa óbitos? Sem óbitos, letalidade e taxa de óbito ficam "não disponível" (nunca 0). */
-  temObitos: boolean;
-  /** A fonte traz perfil individual (classificação, idade)? */
-  temPerfil: boolean;
-  /** Primeiro ano exibido. A maioria começa em 2019; dengue em 2020; febre amarela é série histórica. */
+  /** Primeiro ano exibido. A maioria começa em 2019; febre amarela é série histórica. */
   anoInicial: number;
   referenciaTemporal: string;
   limitacoes: string[];
@@ -49,6 +41,44 @@ export type DefinicaoAgravo = {
     classificacao: string;
     faixaEtaria: string;
   };
+  /** Fonte dos dados do agravo (a maioria vem do Ministério da Saúde; a dengue, do InfoDengue). */
+  fonte: FonteAgravo;
+  /** A fonte informa óbitos? Sem óbitos, a letalidade fica "não se aplica" (nunca 0%). */
+  temObitos: boolean;
+  /** Os dois quadros de perfil do dashboard: qual dimensão mostrar e como explicá-la. */
+  perfis: [QuadroPerfil, QuadroPerfil];
+};
+
+export type FonteAgravo = {
+  id: "MS_DADOS_ABERTOS" | "INFODENGUE";
+  /** Nome por extenso (proveniência e CSV). */
+  nome: string;
+  /** Rótulo curto para barras de proveniência. */
+  curta: string;
+  urlBase: string;
+  documentacao: string;
+};
+
+export type QuadroPerfil = {
+  dimensao: "classificacao" | "evolucao" | "uti" | "faixaEtaria";
+  titulo: string;
+  nota: string;
+};
+
+const FONTE_MS: FonteAgravo = {
+  id: "MS_DADOS_ABERTOS",
+  nome: "API de Dados Abertos do Ministério da Saúde",
+  curta: "MS Dados Abertos",
+  urlBase: "https://apidadosabertos.saude.gov.br",
+  documentacao: "https://apidadosabertos.saude.gov.br/v1/",
+};
+
+export const FONTE_INFODENGUE: FonteAgravo = {
+  id: "INFODENGUE",
+  nome: "InfoDengue (Fiocruz/FGV)",
+  curta: "InfoDengue",
+  urlBase: "https://info.dengue.mat.br/api/alertcity",
+  documentacao: "https://info.dengue.mat.br/services/api/doc",
 };
 
 export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
@@ -63,11 +93,7 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       "Toda notificação de SRAG hospitalizada no SIVEP-Gripe, independentemente do agente etiológico.",
     sistema: "SIVEP-Gripe",
     recurso: "/vigilancia-e-meio-ambiente/srag-2019-2026",
-    fonte: "MS Dados Abertos",
     metodoColeta: "amostragem",
-    unidadeAmostral: "registro",
-    temObitos: true,
-    temPerfil: true,
     anoInicial: 2019,
     referenciaTemporal: "dt_sin_pri (primeiros sintomas), com fallback para dt_notific",
     limitacoes: [
@@ -79,37 +105,53 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       classificacao: "Classificação final",
       faixaEtaria: "Faixa etária",
     },
+    fonte: FONTE_MS,
+    temObitos: true,
+    perfis: [
+      { dimensao: "classificacao", titulo: "Classificação final", nota: "Categoria encerrada na ficha de notificação" },
+      { dimensao: "faixaEtaria", titulo: "Faixa etária", nota: "Agrupamento calculado a partir de nu_idade_n e tp_idade" },
+    ],
   },
   dengue: {
     id: "dengue",
     nome: "Dengue",
-    nomeCompleto: "Dengue",
-    rotuloContagem: "Casos prováveis de dengue (InfoDengue, por semana epidemiológica)",
+    nomeCompleto: "Dengue (InfoDengue)",
+    rotuloContagem:
+      "Casos prováveis de dengue (notificações exceto descartadas), por semana epidemiológica — InfoDengue, estimados por UF a partir de municípios amostrados",
     unidadeContagem: "casos prováveis",
     rotuloObito: "Óbito por dengue",
     definicao:
-      "Casos prováveis (campo casprov) das séries semanais por município do InfoDengue, que agrega as notificações do SINAN. Mesmo conceito de 'caso provável' dos boletins do Ministério da Saúde: notificações exceto descartadas.",
-    sistema: "InfoDengue (SINAN agregado)",
+      "Soma do campo `casprov` do InfoDengue (casos prováveis do SINAN — notificações exceto descartadas —, agregados por semana epidemiológica e município) nos municípios amostrados de cada UF (capital + 10 por amostragem sistemática), expandida para a UF pela razão entre a população da UF (IBGE) e a população dos municípios amostrados.",
+    sistema: "SINAN agregado por município e semana",
     recurso: "/api/alertcity",
-    fonte: "InfoDengue",
     metodoColeta: "amostragem",
-    unidadeAmostral: "município",
-    temObitos: false,
-    temPerfil: false,
-    anoInicial: 2020,
-    referenciaTemporal: "semana epidemiológica (SE) do InfoDengue; o mês é o do meio da semana",
+    anoInicial: 2015,
+    referenciaTemporal: "semana epidemiológica (SE) do InfoDengue; mês = mês de início da semana (data_iniSE)",
     limitacoes: [
-      "Estimativa por amostra de municípios: capitais e municípios com 100 mil habitantes ou mais entram inteiros; dos demais, metade é sorteada por UF e o total é expandido pela população.",
-      "Validação contra o censo (SE, ES e GO): erro médio de ~5% por UF e ano; em UFs com poucos casos concentrados em poucos municípios o erro passou de 30%.",
-      "A API do InfoDengue não informa óbitos nem perfil individual (sexo, idade, classificação): letalidade e perfis ficam indisponíveis.",
-      "O ano corrente está incompleto e as últimas semanas ainda recebem notificações atrasadas.",
-      "Lacunas da própria fonte aparecem como zero na série do município (ex.: Espírito Santo sem casos em 2021).",
+      "A API do InfoDengue responde por município: a UF é estimada a partir de uma amostra (capital + municípios sorteados), não somada inteira.",
+      "Estimador de razão pela população: supõe que a incidência fora da amostra se parece com a dos municípios amostrados — e a capital pesa muito.",
+      "As semanas mais recentes ainda recebem notificações e encerramentos atrasados: o ano corrente tende a subir nas próximas coletas.",
+      "A fonte não publica óbitos nem perfil individual (idade, sexo): a letalidade não se aplica.",
     ],
-    cor: "#e0612f",
+    cor: "#d4380d",
     rotulosPerfil: {
-      classificacao: "Classificação final",
-      faixaEtaria: "Faixa etária",
+      classificacao: "Nível de alerta",
+      faixaEtaria: "Transmissão",
     },
+    fonte: FONTE_INFODENGUE,
+    temObitos: false,
+    perfis: [
+      {
+        dimensao: "classificacao",
+        titulo: "Nível de alerta",
+        nota: "Semanas-município da amostra por nível do InfoDengue (1 verde … 4 vermelho)",
+      },
+      {
+        dimensao: "evolucao",
+        titulo: "Transmissão e clima",
+        nota: "Semanas-município com transmissão sustentada e com clima receptivo ao vetor",
+      },
+    ],
   },
   zika: {
     id: "zika",
@@ -122,11 +164,7 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       "Notificações do SINAN Zika excluindo as descartadas (classi_fin = 2) — mesma definição de 'caso provável' usada nos boletins de arboviroses do Ministério da Saúde.",
     sistema: "SINAN Zika",
     recurso: "/arboviroses/zikavirus",
-    fonte: "MS Dados Abertos",
     metodoColeta: "censo",
-    unidadeAmostral: "registro",
-    temObitos: true,
-    temPerfil: true,
     anoInicial: 2019,
     referenciaTemporal: "dt_sin_pri (primeiros sintomas), com fallback para dt_notific; estratos por nu_ano",
     limitacoes: [
@@ -139,6 +177,16 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       classificacao: "Classificação final",
       faixaEtaria: "Faixa etária",
     },
+    fonte: FONTE_MS,
+    temObitos: true,
+    perfis: [
+      {
+        dimensao: "classificacao",
+        titulo: "Classificação final",
+        nota: "Todas as notificações lidas, inclusive as fora da definição de caso",
+      },
+      { dimensao: "faixaEtaria", titulo: "Faixa etária", nota: "Idade decodificada do campo do SINAN (unidade + valor)" },
+    ],
   },
   febreamarela: {
     id: "febreamarela",
@@ -151,11 +199,7 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       "Registros do conjunto de febre amarela em humanos do Ministério da Saúde (casos confirmados). A UF é a do local provável de infecção (uf_lpi), não a de residência.",
     sistema: "Vigilância da febre amarela (SVSA)",
     recurso: "/arboviroses/febre-amarela-humanos-primatas-nao-humanos",
-    fonte: "MS Dados Abertos",
     metodoColeta: "censo",
-    unidadeAmostral: "registro",
-    temObitos: true,
-    temPerfil: true,
     anoInicial: 2001,
     referenciaTemporal: "dt_is (início dos sintomas); ano_is/mes_is como fallback",
     limitacoes: [
@@ -169,6 +213,12 @@ export const AGRAVOS: Record<AgravoId, DefinicaoAgravo> = {
       classificacao: "Desfecho",
       faixaEtaria: "Faixa etária",
     },
+    fonte: FONTE_MS,
+    temObitos: true,
+    perfis: [
+      { dimensao: "evolucao", titulo: "Desfecho", nota: "Evolução dos casos confirmados (campo obito da fonte)" },
+      { dimensao: "faixaEtaria", titulo: "Faixa etária", nota: "Idade em anos (campo idade da fonte)" },
+    ],
   },
 };
 
@@ -184,5 +234,6 @@ export function lerAgravo(valor: string | null | undefined): AgravoId | null {
   const v = valor.toLowerCase().replace(/[^a-z0-9]/g, "");
   if (v === "zikavirus") return "zika";
   if (v === "fa" || v === "febreamarelahumanos") return "febreamarela";
+  if (v === "infodengue") return "dengue";
   return ehAgravo(v) ? v : null;
 }

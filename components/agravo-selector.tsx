@@ -181,14 +181,16 @@ export function AgravoPendente({
           </div>
           <div>
             <dt className="kicker">Recurso oficial</dt>
-            <dd className="mono mt-1 break-all text-[13px] text-ink-soft">apidadosabertos.saude.gov.br{def.recurso}</dd>
+            <dd className="mono mt-1 break-all text-[13px] text-ink-soft">{def.fonte.urlBase.replace(/^https?:\/\//, "").replace(def.recurso, "")}{def.recurso}</dd>
           </div>
           <div>
             <dt className="kicker">Método</dt>
             <dd className="mt-1 text-ink-soft">
               {def.metodoColeta === "censo"
                 ? "Coleta censitária (todas as páginas), quando o universo é pequeno."
-                : "Amostragem sistemática de páginas, estratificada por ano quando a fonte permite, com fração amostral declarada."}
+                : def.fonte.id === "INFODENGUE"
+                  ? "Amostragem estratificada de municípios por UF (capital + sorteio sistemático), expandida pela razão de população."
+                  : "Amostragem sistemática de páginas, estratificada por ano quando a fonte permite, com fração amostral declarada."}
             </dd>
           </div>
           <Link href="/metodologia#agravos" className="mono inline-block text-[13px] text-brand link-underline">
