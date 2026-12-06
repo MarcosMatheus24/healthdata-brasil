@@ -7,7 +7,7 @@ export const revalidate = 60;
 /**
  * GET /api/indicadores?agravo=zika&ano=2025&uf=BA
  *
- * agravo: srag (padrão) | zika | febreamarela
+ * agravo: srag (padrão) | dengue | zika | febreamarela
  * Agregados normalizados e validados: casos (pela definição do agravo), óbitos,
  * taxa por 100 mil, letalidade e cobertura amostral por UF.
  *

@@ -17,7 +17,7 @@ type Resposta = {
   anosDisponiveis: number[];
   resumo: {
     notificacoes: number;
-    obitos: number;
+    obitos: number | null;
     populacao: number;
     taxaPor100Mil: number | null;
     letalidadePct: number | null;
@@ -288,7 +288,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
           <Stat
             rotulo={`${def.nome} · ${def.unidadeContagem} ${def.metodoColeta === "censo" ? "" : "estimados"} · ${selecionada ? selecionada.ufSigla : "Brasil"}`}
             valor={compacto(selecionada ? selecionada.notificacoesEstimadas : resumo.notificacoes)}
-            nota={`${ano} · ${def.metodoColeta === "censo" ? "" : "amostra de "}${int(selecionada ? selecionada.notificacoesAmostra : linhas.reduce((s, l) => s + l.notificacoesAmostra, 0))} registros${def.metodoColeta === "censo" ? " (censo)" : ""}`}
+            nota={`${ano} · ${def.metodoColeta === "censo" ? "" : def.unidadeAmostral === "município" ? "observados nos municípios consultados: " : "amostra de "}${int(selecionada ? selecionada.notificacoesAmostra : linhas.reduce((s, l) => s + l.notificacoesAmostra, 0))} ${def.unidadeAmostral === "município" ? def.unidadeContagem : "registros"}${def.metodoColeta === "censo" ? " (censo)" : ""}`}
             destaque
           />
           <Stat
@@ -299,8 +299,8 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
           />
           <Stat
             rotulo="Letalidade na amostra"
-            valor={pct(selecionada ? selecionada.letalidadePct : resumo.letalidadePct, 2)}
-            nota={`${def.rotuloObito} ÷ ${def.unidadeContagem} do recorte`}
+            valor={def.temObitos ? pct(selecionada ? selecionada.letalidadePct : resumo.letalidadePct, 2) : "n/d"}
+            nota={def.temObitos ? `${def.rotuloObito} ÷ ${def.unidadeContagem} do recorte` : `${def.fonte} não informa óbitos`}
           />
           <Stat
             rotulo={dados.proveniencia.fracaoAmostral >= 0.999 ? "Cobertura da coleta" : "Cobertura da amostra"}
@@ -308,7 +308,9 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             nota={
               dados.proveniencia.fracaoAmostral >= 0.999
                 ? `Coleta censitária: ${int(dados.proveniencia.universoFonte)} registros`
-                : `${int(dados.proveniencia.registrosColetados)} de ${int(dados.proveniencia.universoFonte)} registros da fonte`
+                : def.unidadeAmostral === "município"
+                  ? `${int(dados.proveniencia.registrosColetados)} de ${int(dados.proveniencia.universoFonte)} municípios · % da população`
+                  : `${int(dados.proveniencia.registrosColetados)} de ${int(dados.proveniencia.universoFonte)} registros da fonte`
             }
           />
         </div>
@@ -344,7 +346,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
               <h2 id="serie" className="font-display text-xl">
                 Série mensal {selecionada ? `· ${selecionada.ufSigla}` : "· Brasil"}
               </h2>
-              <span className="kicker">por data de primeiros sintomas</span>
+              <span className="kicker">{agravo === "dengue" ? "por semana epidemiológica" : "por data de primeiros sintomas"}</span>
             </div>
             <div className="mt-4">
               {dados.serieMensal.length ? (
@@ -359,7 +361,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             </div>
             <div className="mt-5">
               <ProvenanceBar
-                fonte={`MS Dados Abertos · ${def.sistema}`}
+                fonte={`${def.fonte} · ${def.sistema}`}
                 periodo={`${ano} · ${dados.proveniencia.metodo}`}
                 cobertura={pct(dados.proveniencia.fracaoAmostral * 100, 2)}
                 coleta={dataHora(dados.proveniencia.coleta)}
@@ -369,6 +371,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
         </div>
 
         {/* ------------------------------------------------------------- perfis */}
+        {def.temPerfil ? (
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <section className="box box-link p-6">
             <h2 className="font-display text-xl">{def.rotulosPerfil.classificacao}</h2>
@@ -402,6 +405,15 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             </div>
           </section>
         </div>
+        ) : (
+          <div className="mt-8 box p-6">
+            <h2 className="font-display text-xl">Perfil dos casos</h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-ink-mute">
+              A API do {def.fonte} publica séries agregadas por município e semana, sem dados individuais:
+              classificação final, faixa etária e sexo não estão disponíveis para {def.nome.toLowerCase()}.
+            </p>
+          </div>
+        )}
 
         {/* ------------------------------------------------------------- tabela */}
         <section className="mt-16">

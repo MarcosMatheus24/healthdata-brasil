@@ -50,7 +50,7 @@ GET /api/territorios, POST /api/integracoes/validar; exportação CSV com proven
   MCP disponível (create_git_project).
 
 ## v2.1 — multiagravo (nov/2026)
-- Catálogo em `lib/agravos.ts` (srag, zika, febreamarela; a dengue foi retirada em 12/2026 porque a API não alcança os anos recentes) com definição de caso explícita.
+- Catálogo em `lib/agravos.ts` e `backend/src/lib/agravos.ts` (srag, dengue, zika, febreamarela; a dengue saiu da rota do MS, que não alcança os anos recentes, e voltou em 12/2026 pela API do InfoDengue — `backend/scripts/infodengue.mjs`) com definição de caso explícita.
 - Snapshots por doença em `backend/data/snapshot/agravos/*.json` (estado: coletado | pendente | erro).
   SRAG continua em `meta.json` + `srag.json` (formato original preservado).
 - Núcleo de coleta sem dependências de Node em `backend/scripts/coleta-nucleo.mjs` (roda no ETL e no navegador).

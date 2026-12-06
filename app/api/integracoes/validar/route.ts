@@ -21,6 +21,13 @@ const ALLOWLIST: Record<string, { base: string; caminho: string; chave: string; 
     chave: "srag_2019_2026",
     requerAuth: false,
   },
+  dengue: {
+    base: "https://info.dengue.mat.br",
+    // uma semana de um município basta para validar o schema (casprov, SE, data_iniSE)
+    caminho: "/api/alertcity?geocode=3304557&disease=dengue&format=json&ew_start=1&ew_end=1&ey_start=2025&ey_end=2025",
+    chave: "(array)",
+    requerAuth: false,
+  },
   zika: {
     base: "https://apidadosabertos.saude.gov.br",
     caminho: "/arboviroses/zikavirus",
