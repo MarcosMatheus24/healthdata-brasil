@@ -94,15 +94,18 @@ export function CompararClient({
   const opcoes = dados?.opcoes;
 
   const buscar = useCallback(async (a: AgravoId, ids: string[], ps: PeriodoEdit[]) => {
-    if (!ids.length || !ps.length) return;
+    if (!ps.length) return;
     setCarregando(true);
     setErro(null);
-    const qs = new URLSearchParams({ agravo: a, recortes: ids.join(","), periodos: ps.map(paraParametro).join(",") });
+    // Sem recorte marcado a consulta continua: ela traz as opções (capitais com série) da doença escolhida.
+    // "BR" só serve de recorte de apoio e a linha é descartada abaixo.
+    const qs = new URLSearchParams({ agravo: a, recortes: (ids.length ? ids : ["BR"]).join(","), periodos: ps.map(paraParametro).join(",") });
     try {
       const r = await fetch(`/api/comparar?${qs}`, { cache: "no-store" });
       const corpo = await r.json();
       if (!r.ok) throw new Error(corpo?.mensagem ?? `HTTP ${r.status}`);
-      setDados(corpo as RespostaComparacao);
+      const resposta = corpo as RespostaComparacao;
+      setDados(ids.length ? resposta : { ...resposta, linhas: [] });
       const url = new URL(window.location.href);
       url.search = qs.toString();
       window.history.replaceState(null, "", url);
@@ -336,7 +339,7 @@ export function CompararClient({
                 </ul>
                 {nivel === "capital" && !dados?.capitaisDisponiveis && (
                   <p className="mt-3 text-[13px] leading-relaxed text-ink-mute">
-                    A coleta atual de {def.nome} não guarda a série por capital. Ela entra na próxima coleta do ETL.
+                    A coleta atual de {AGRAVOS[dados?.agravo ?? agravo].nome} não guarda a série por capital. Ela entra na próxima coleta do ETL.
                   </p>
                 )}
               </section>
@@ -428,7 +431,7 @@ export function CompararClient({
               {dados && (
                 <>
                   <p className="text-[13px] text-ink-mute">
-                    <span className="font-medium text-ink">{def.nome}</span> · {dados.definicao} · fonte {dados.fonte}
+                    <span className="font-medium text-ink">{AGRAVOS[dados.agravo].nome}</span> · {dados.definicao} · fonte {dados.fonte}
                   </p>
                   {[...dados.avisos, ...dados.periodos.flatMap((p) => p.avisos.map((a) => `${p.rotulo}: ${a}`))].map((a) => (
                     <Aviso key={a}>{a}</Aviso>
