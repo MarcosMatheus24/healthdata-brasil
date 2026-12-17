@@ -128,5 +128,43 @@ console.log(`\nHealthData Brasil — testes de fumaça em ${BASE}\n`);
   }
 }
 
+// 8. filtro por região (indicadores e CSV)
+{
+  const br = await json("/api/indicadores?agravo=dengue&ano=2024");
+  const ne = await json("/api/indicadores?agravo=dengue&ano=2024&regiao=Nordeste");
+  ok("região: só UFs do Nordeste", ne.status === 200 && ne.corpo?.linhas?.length > 0 && ne.corpo.linhas.every((l) => l.regiao === "Nordeste"), `status ${ne.status}`);
+  ok("região: total menor que o do Brasil", ne.corpo?.resumo?.notificacoes > 0 && ne.corpo.resumo.notificacoes < br.corpo?.resumo?.notificacoes);
+  ok("região: população = soma das 9 UFs do Nordeste", ne.corpo?.resumo?.populacao > 50e6 && ne.corpo.resumo.populacao < 65e6, String(ne.corpo?.resumo?.populacao));
+  const invalida = await json("/api/indicadores?agravo=dengue&regiao=Atlantida");
+  ok("região inexistente retorna 400", invalida.status === 400 && invalida.corpo?.erro === "regiao_invalida", `status ${invalida.status}`);
+  const csv = await (await fetch(`${BASE}/api/export?agravo=dengue&ano=2024&uf=BR&regiao=Sul`)).text();
+  const ufsCsv = csv.split("\n").filter((l) => /^[A-Z]{2};/.test(l)).map((l) => l.slice(0, 2)).sort().join(",");
+  ok("CSV com região traz só PR, RS, SC", ufsCsv === "PR,RS,SC", ufsCsv);
+}
+
+// 9. comparação entre recortes e períodos
+{
+  const q = "/api/comparar?agravo=dengue&recortes=BR,R:Nordeste,UF:BA,CAP:2927408&periodos=2023,2024,2025-01..2025-06";
+  const { status, corpo } = await json(q);
+  ok("GET /api/comparar responde 200", status === 200, `status ${status}`);
+  ok("comparar: 4 recortes × 3 períodos", corpo?.linhas?.length === 4 && corpo.linhas.every((l) => l.valores.length === 3 && l.variacoes.length === 2));
+  const br = corpo?.linhas?.find((l) => l.id === "BR");
+  const ne = corpo?.linhas?.find((l) => l.id === "R:Nordeste");
+  const ba = corpo?.linhas?.find((l) => l.id === "UF:BA");
+  const ssa = corpo?.linhas?.find((l) => l.id === "CAP:2927408");
+  ok("comparar: UF ≤ região ≤ Brasil", ba?.valores[1].casosEstimados <= ne?.valores[1].casosEstimados && ne?.valores[1].casosEstimados <= br?.valores[1].casosEstimados);
+  ok("comparar: capital observada, com taxa", ssa?.tipo === "observado" && ssa.valores[0].taxaPor100Mil > 0);
+  const anual = await json("/api/indicadores?agravo=dengue&ano=2024&uf=BA");
+  // o snapshot arredonda o estimado por mês e por ano separadamente: tolera 0,1%
+  const anualUf = anual.corpo?.linhas?.[0]?.notificacoesEstimadas ?? 0;
+  ok("comparar: ano inteiro ≈ indicador anual da UF", Math.abs((ba?.valores[1].casosEstimados ?? -1e9) - anualUf) <= Math.max(2, anualUf * 0.001), `${ba?.valores[1].casosEstimados} vs ${anual.corpo?.linhas?.[0]?.notificacoesEstimadas}`);
+  ok("comparar: períodos de tamanhos diferentes avisam", corpo?.avisos?.some((a) => a.includes("tamanhos diferentes")));
+  ok("comparar: série alinhada por período", ssa?.series?.[2]?.length === 6 && ssa.series[0].length === 12);
+  const ruim = await json("/api/comparar?agravo=dengue&periodos=2024-13");
+  ok("comparar: período inválido retorna 400", ruim.status === 400 && ruim.corpo?.erro === "periodo_invalido", `status ${ruim.status}`);
+  const zika = await json("/api/comparar?agravo=zika&recortes=CAP:2927408&periodos=2019");
+  ok("comparar: capital sem série não vira zero", zika.corpo?.linhas?.[0]?.valores?.[0]?.casosEstimados === null);
+}
+
 console.log(`\n${passou} verificações ok, ${falhou} falha(s)\n`);
 process.exit(falhou === 0 ? 0 : 1);

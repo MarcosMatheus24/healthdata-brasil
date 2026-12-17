@@ -255,12 +255,25 @@ export const NORMALIZADORES = {
  * no formato do snapshot por `expandir()`.
  */
 
+/**
+ * Capitais das 27 UFs (código IBGE de 6 dígitos, o formato do SINAN/SIVEP).
+ * A Contagem guarda a série mensal de cada capital para a comparação entre capitais.
+ */
+export const CAPITAIS_6 = [
+  "120040", "270430", "160030", "130260", "292740", "230440", "530010", "320530", "520870",
+  "211130", "510340", "500270", "310620", "150140", "250750", "410690", "261160", "221100",
+  "330455", "240810", "431490", "110020", "140010", "420540", "355030", "280030", "172100",
+];
+const EH_CAPITAL = new Set(CAPITAIS_6);
+
 const DIMENSOES = ["classificacao", "evolucao", "uti", "hospitalizacao", "vacinaGripe", "sexo", "faixaEtaria"];
 
 export class Contagem {
   constructor({ anoMinimo = 2019 } = {}) {
     this.anoMinimo = anoMinimo;
     this.ufs = {};
+    /** Série mensal por capital: { cod6: { m: { "AAAA-MM": n }, me: { "AAAA-MM": n×peso } } } */
+    this.cap = {};
     this.q = { lidos: 0, contados: 0, semUf: 0, semData: 0, foraDoPeriodo: 0, min: null, max: null };
   }
 
@@ -305,6 +318,12 @@ export class Contagem {
     if (!vazio(n.municipio)) {
       const cod = String(n.municipio).replace(/\D/g, "").slice(0, 6);
       if (cod.length === 6) u.mun[cod] = (u.mun[cod] ?? 0) + 1;
+      if (EH_CAPITAL.has(cod)) {
+        const c = (this.cap[cod] ??= { m: {}, me: {} });
+        const k = n.data.slice(0, 7);
+        c.m[k] = (c.m[k] ?? 0) + 1;
+        c.me[k] = (c.me[k] ?? 0) + peso;
+      }
     }
     if (!this.q.min || n.data < this.q.min) this.q.min = n.data;
     if (!this.q.max || n.data > this.q.max) this.q.max = n.data;
@@ -330,8 +349,35 @@ export class Contagem {
         int: u.int,
       };
     }
-    return { q: { ...this.q, ...(pesoUnico !== null ? { pesoUnico } : {}) }, ufs };
+    const cap = Object.fromEntries(
+      Object.entries(this.cap).map(([cod, c]) => [
+        cod,
+        { m: c.m, me: Object.fromEntries(Object.entries(c.me).map(([k, v]) => [k, Math.round(v)])) },
+      ]),
+    );
+    return { q: { ...this.q, ...(pesoUnico !== null ? { pesoUnico } : {}) }, ufs, cap };
   }
+}
+
+/**
+ * Compacto → séries das capitais (formato `capitais` do snapshot). Capital sem
+ * registro no período não aparece: a interface mostra "sem dados", não zero.
+ * `municipios` vem de municipios.json (código de 7 dígitos, nome e UF).
+ */
+export function capitaisDe(compacto, municipios = []) {
+  const mun6 = new Map(municipios.map((m) => [String(m.codigo).slice(0, 6), m]));
+  return Object.entries(compacto.cap ?? {})
+    .map(([cod6, c]) => {
+      const m = mun6.get(cod6);
+      return {
+        codigo: m?.codigo ?? cod6,
+        nome: m?.nome ?? null,
+        ufSigla: m?.ufSigla ?? null,
+        porMes: c.m,
+        porMesEstimado: c.me ?? c.m,
+      };
+    })
+    .sort((a, b) => String(a.codigo).localeCompare(String(b.codigo)));
 }
 
 /** Soma de verificação: o mesmo número calculado no navegador e depois da transferência. */
@@ -345,6 +391,7 @@ export function somaVerificacao(compacto) {
     else if (typeof v === "string") for (const c of v) s = (s + c.charCodeAt(0) * (i++ % 89)) % 1000000007;
   };
   visitar(compacto.ufs);
+  if (compacto.cap) visitar(compacto.cap);
   return s;
 }
 

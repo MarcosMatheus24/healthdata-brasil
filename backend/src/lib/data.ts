@@ -10,6 +10,7 @@ import type {
   Meta,
   Municipio,
   PerfilUF,
+  PopulacaoMunicipio,
   PopulacaoUF,
   SragUF,
   StatusFonte,
@@ -25,6 +26,7 @@ type Snapshot = {
   populacao: PopulacaoUF[];
   srag: SragUF[];
   municipios: Municipio[];
+  populacaoCapitais: PopulacaoMunicipio[];
   dengue: DadosAgravo;
   zika: DadosAgravo;
   febreamarela: DadosAgravo;
@@ -39,6 +41,15 @@ let snapshotMemo: Snapshot | null = null;
 
 function lerJson<T>(arquivo: string): T {
   return JSON.parse(fs.readFileSync(path.join(SNAP_DIR, arquivo), "utf8")) as T;
+}
+
+/** Arquivo opcional (gerado por versões mais novas do ETL): ausente vira `padrao`. */
+function lerJsonOuVazio<T>(arquivo: string, padrao: T): T {
+  try {
+    return lerJson<T>(arquivo);
+  } catch {
+    return padrao;
+  }
 }
 
 /** Snapshot de um agravo; se o arquivo ainda não existe (ETL nunca rodou), vira "pendente" em vez de derrubar o serviço. */
@@ -59,6 +70,7 @@ function snap(): Snapshot {
       populacao: lerJson<PopulacaoUF[]>("populacao.json"),
       srag: lerJson<SragUF[]>("srag.json"),
       municipios: lerJson<Municipio[]>("municipios.json"),
+      populacaoCapitais: lerJsonOuVazio<PopulacaoMunicipio[]>("populacao-capitais.json", []),
       dengue: lerAgravoOuPendente("dengue"),
       zika: lerJson<DadosAgravo>(path.join("agravos", "zika.json")),
       febreamarela: lerJson<DadosAgravo>(path.join("agravos", "febreamarela.json")),
@@ -77,6 +89,8 @@ export type Base = {
   /** Atalho para agravos.srag.ufs (mantido por compatibilidade). */
   srag: SragUF[];
   municipios: Municipio[];
+  /** População das capitais por ano (IBGE 6579, nível N6): denominador da comparação entre capitais. */
+  populacaoCapitais: PopulacaoMunicipio[];
   /** Um snapshot por agravo; SRAG é montado a partir de meta.json + srag.json. */
   agravos: Record<AgravoId, DadosAgravo>;
   erroBanco?: string;
@@ -105,6 +119,7 @@ function sragComoAgravo(meta: Meta, ufs: SragUF[]): DadosAgravo {
     registrosLidos: meta.metodologia.registrosColetados,
     perfilGlobal: meta.perfilGlobal ?? null,
     ufs,
+    capitais: meta.capitais,
   };
 }
 
@@ -129,6 +144,7 @@ function carregarDoSnapshot(): Base {
     populacao: s.populacao,
     srag: s.srag,
     municipios: s.municipios,
+    populacaoCapitais: s.populacaoCapitais,
     agravos: snapshotsAgravos(s.meta, s.srag),
   };
 }
@@ -373,6 +389,8 @@ async function carregarDoBanco(): Promise<Base> {
   return {
     origem: "postgres",
     meta,
+    // séries e população das capitais ainda não têm tabela: vêm do snapshot versionado
+    populacaoCapitais: snap().populacaoCapitais,
     ufs: ufList,
     populacao: popList,
     srag,
@@ -530,14 +548,28 @@ export function linhasIndicadores(
     .sort((a, b) => (b.taxaPor100Mil ?? 0) - (a.taxaPor100Mil ?? 0));
 }
 
+/** Siglas das UFs de uma região (null = sem filtro de região). */
+export function ufsDaRegiao(base: Base, regiao?: string | null): Set<string> | null {
+  if (!regiao) return null;
+  return new Set(base.ufs.filter((u) => u.regiao === regiao).map((u) => u.sigla));
+}
+
+/** UF fora do recorte? (UF explícita vence a região; "BR" sem região = todas.) */
+function foraDoRecorte(ufSigla: string, uf: string | undefined, regiao: Set<string> | null): boolean {
+  if (uf && uf !== "BR") return ufSigla !== uf;
+  return regiao !== null && !regiao.has(ufSigla);
+}
+
 export function serieMensal(
   base: Base,
   ufSigla?: string,
   agravo: AgravoId = "srag",
+  regiao?: string | null,
 ): { mes: string; valor: number; amostra: number }[] {
   const mapa = new Map<string, { valor: number; amostra: number }>();
+  const daRegiao = ufsDaRegiao(base, regiao);
   for (const u of dadosAgravo(base, agravo).ufs) {
-    if (ufSigla && ufSigla !== "BR" && u.ufSigla !== ufSigla) continue;
+    if (foraDoRecorte(u.ufSigla, ufSigla, daRegiao)) continue;
     for (const [mes, amostra] of Object.entries(u.porMes)) {
       const atual = mapa.get(mes) ?? { valor: 0, amostra: 0 };
       mapa.set(mes, {
@@ -557,10 +589,12 @@ export function perfilAgregado(
   dimensao: keyof PerfilUF,
   ufSigla?: string,
   agravo: AgravoId = "srag",
+  regiao?: string | null,
 ): { categoria: string; contagem: number }[] {
   const mapa = new Map<string, number>();
+  const daRegiao = ufsDaRegiao(base, regiao);
   for (const u of dadosAgravo(base, agravo).ufs) {
-    if (ufSigla && ufSigla !== "BR" && u.ufSigla !== ufSigla) continue;
+    if (foraDoRecorte(u.ufSigla, ufSigla, daRegiao)) continue;
     for (const [cat, n] of Object.entries((u.perfil ?? PERFIL_VAZIO)[dimensao] ?? {})) {
       mapa.set(cat, (mapa.get(cat) ?? 0) + n);
     }
@@ -692,13 +726,15 @@ export function coberturaGlobal(base: Base): number {
   return coberturaAgravo(base, "srag");
 }
 
-export function resumoNacional(base: Base, ano: number, agravo: AgravoId = "srag") {
-  const linhas = linhasIndicadores(base, { ano, agravo });
+export function resumoNacional(base: Base, ano: number, agravo: AgravoId = "srag", regiao?: string | null) {
+  const daRegiao = ufsDaRegiao(base, regiao);
+  const linhas = linhasIndicadores(base, { ano, agravo }).filter((l) => !daRegiao || daRegiao.has(l.ufSigla));
   const notificacoes = linhas.reduce((s, l) => s + l.notificacoesEstimadas, 0);
   const obitos = linhas.reduce((s, l) => s + l.obitosEstimados, 0);
   // Denominador nacional = população de TODAS as UFs, não só das que tiveram casos
   // (em doenças raras, somar só as UFs com casos inflaria a taxa "Brasil").
-  const pops = base.ufs.map((u) => populacaoDaUf(base, u.codigo, ano).valor);
+  // Com região: população de todas as UFs da região, pelo mesmo motivo.
+  const pops = base.ufs.filter((u) => !daRegiao || daRegiao.has(u.sigla)).map((u) => populacaoDaUf(base, u.codigo, ano).valor);
   const populacao = pops.every((v) => v !== null) ? pops.reduce<number>((s, v) => s + (v ?? 0), 0) : 0;
   return {
     notificacoes,
@@ -734,30 +770,33 @@ export function proveniencia(base: Base, agravo: AgravoId = "srag") {
  * Resposta completa de /api/indicadores — também usada pelas páginas no
  * servidor para a primeira renderização (mesmo contrato, zero divergência).
  */
-export function montarIndicadores(base: Base, agravo: AgravoId, opts: { ano?: number; uf?: string } = {}) {
+export function montarIndicadores(base: Base, agravo: AgravoId, opts: { ano?: number; uf?: string; regiao?: string | null } = {}) {
   const uf = (opts.uf ?? "BR").toUpperCase();
+  // Região só vale para "Brasil": com UF escolhida, a UF manda.
+  const regiao = uf === "BR" && opts.regiao && base.ufs.some((u) => u.regiao === opts.regiao) ? opts.regiao : null;
+  const daRegiao = ufsDaRegiao(base, regiao);
   const disponivel = agravoDisponivel(base, agravo);
   const anos = disponivel ? anosDisponiveis(base, agravo) : [];
   const ano = opts.ano ?? (disponivel ? anoReferencia(base, agravo) : new Date().getFullYear() - 1);
   const linhas = disponivel ? linhasIndicadores(base, { ano, agravo }) : [];
-  const filtradas = uf === "BR" ? linhas : linhas.filter((l) => l.ufSigla === uf);
+  const filtradas = uf === "BR" ? linhas.filter((l) => !daRegiao || daRegiao.has(l.ufSigla)) : linhas.filter((l) => l.ufSigla === uf);
   const d = dadosAgravo(base, agravo);
 
   return {
-    parametros: { ano, uf, agravo },
+    parametros: { ano, uf, agravo, regiao },
     disponivel,
     estado: disponivel ? ("coletado" as const) : d.estado === "erro" ? ("erro" as const) : ("pendente" as const),
     mensagem: disponivel ? null : d.mensagem ?? "Aguardando a primeira coleta.",
     anosDisponiveis: anos,
-    resumo: resumoNacional(base, ano, agravo),
+    resumo: resumoNacional(base, ano, agravo, regiao),
     ufSelecionada: uf === "BR" ? null : filtradas[0] ?? null,
     linhas: filtradas,
-    serieMensal: disponivel ? serieMensal(base, uf, agravo) : [],
+    serieMensal: disponivel ? serieMensal(base, uf, agravo, regiao) : [],
     perfil: {
-      classificacao: perfilAgregado(base, "classificacao", uf, agravo),
-      evolucao: perfilAgregado(base, "evolucao", uf, agravo),
-      uti: perfilAgregado(base, "uti", uf, agravo),
-      faixaEtaria: perfilAgregado(base, "faixaEtaria", uf, agravo),
+      classificacao: perfilAgregado(base, "classificacao", uf, agravo, regiao),
+      evolucao: perfilAgregado(base, "evolucao", uf, agravo, regiao),
+      uti: perfilAgregado(base, "uti", uf, agravo, regiao),
+      faixaEtaria: perfilAgregado(base, "faixaEtaria", uf, agravo, regiao),
     },
     proveniencia: proveniencia(base, agravo),
   };

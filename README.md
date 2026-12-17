@@ -44,8 +44,9 @@ Navegador ──► Vercel (Next.js, front)  ──/api/*──►  Render (Node
 ## Páginas
 
 - `/` — apresentação, indicadores-chave, pipeline, fontes e equipe
-- `/dashboard` — filtro de **doença**, ano, UF e métrica; ranking, série mensal, perfis, tabela e exportação CSV (`/dashboard?agravo=zika`)
+- `/dashboard` — filtro de **doença**, ano, **região**, UF e métrica; ranking, série mensal, perfis, tabela e exportação CSV (`/dashboard?agravo=zika`)
 - `/mapa` — coroplético das 27 UFs por doença, com painel lateral, qualidade territorial e hachura para "sem dados" (`/mapa?agravo=zika`)
+- `/comparar` — compara **Brasil, regiões, UFs e capitais** em até **4 períodos** (ano, mês ou intervalo de meses): barras por período, série mensal sobreposta, tabela com variação e CSV (`/comparar?agravo=dengue&recortes=UF:BA,CAP:2927408&periodos=2023,2024`)
 - `/integracoes` — estado das fontes, console de validação real (7 estados), checklist de conexão e catálogo da API
 - `/metodologia` — fórmula dos indicadores, amostragem, inconsistências do arquivo, LGPD, limites, glossário e referências
 
@@ -55,11 +56,28 @@ Navegador ──► Vercel (Next.js, front)  ──/api/*──►  Render (Node
 | --- | --- | --- |
 | GET | `/api/fontes/status` | Estado das fontes, sem expor segredos |
 | GET | `/api/agravos` | Doenças monitoradas, definição de caso e estado da coleta de cada uma |
-| GET | `/api/indicadores?agravo=&ano=&uf=` | Agregados por doença (`srag`, `dengue`, `zika`, `febreamarela`), UF e período |
+| GET | `/api/indicadores?agravo=&ano=&uf=&regiao=` | Agregados por doença (`srag`, `dengue`, `zika`, `febreamarela`), UF, região e período |
+| GET | `/api/comparar?agravo=&recortes=&periodos=` | Comparação entre recortes (`BR`, `R:Nordeste`, `UF:BA`, `CAP:2927408`; até 12) e períodos (`2024`, `2024-03`, `2024-01..2024-06`; até 4) |
 | GET | `/api/territorios?uf=&codigo=&agravo=` | Códigos IBGE, validação territorial e municípios por doença |
 | POST | `/api/integracoes/validar` | Ação restrita, executada no servidor (allowlist + timeout de 25 s) |
-| GET | `/api/export?agravo=&ano=&uf=` | CSV por doença com cabeçalho de proveniência e definição de caso (409 se a doença não tem coleta) |
+| GET | `/api/export?agravo=&ano=&uf=&regiao=` | CSV por doença com cabeçalho de proveniência e definição de caso (409 se a doença não tem coleta) |
 | GET | `/api/saude` | Verificação de saúde do serviço |
+
+## Comparação entre recortes e períodos
+
+`/api/comparar` (cálculo em `backend/src/lib/comparacao.ts`) e a página `/comparar`:
+
+- **Recortes**: Brasil, as 5 regiões, as 27 UFs e as 27 capitais. Região e Brasil somam as UFs; a
+  população é a de **todas** as UFs do recorte (não só das que tiveram casos).
+- **Períodos**: até 4, cada um um intervalo de meses. Casos = soma dos meses; taxa = casos ÷ população
+  média dos meses (cada mês usa a população IBGE do seu ano) × 100 mil.
+- **Variação** contra o 1º período é calculada **por mês** (casos/mês e taxa/mês), para comparar um
+  semestre com um ano inteiro sem distorção. Meses fora da cobertura da coleta geram aviso, nunca zero.
+- **Capitais**: a coleta guarda a série mensal de cada capital (`capitais` no snapshot) e o ETL grava
+  `populacao-capitais.json` (IBGE 6579, nível N6). Dengue: capitais observadas inteiras (estrato certo do
+  InfoDengue). SRAG, Zika e Febre amarela: a série por capital entra na **próxima** coleta do MS; até lá a
+  comparação mostra "sem dados" para capitais dessas doenças.
+- Células com menos de 5 registros na amostra ficam suprimidas, como no painel.
 
 ## Doenças monitoradas
 

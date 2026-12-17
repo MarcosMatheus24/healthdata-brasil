@@ -10,7 +10,7 @@ import { Badge, ProvenanceBar, Stat } from "@/components/ui";
 import { AgravoPendente, AgravoSelector, type EstadoAgravoResumo } from "@/components/agravo-selector";
 
 type Resposta = {
-  parametros: { ano: number; uf: string; agravo: AgravoId };
+  parametros: { ano: number; uf: string; agravo: AgravoId; regiao?: string | null };
   disponivel: boolean;
   estado: "coletado" | "pendente" | "erro";
   mensagem: string | null;
@@ -53,6 +53,9 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
   const [ano, setAno] = useState(inicial.parametros.ano);
   const [anos, setAnos] = useState<number[]>(inicial.anosDisponiveis);
   const [uf, setUf] = useState("BR");
+  /** Região (Norte, Nordeste…): filtra ranking, tabela, série e totais quando o território é "Brasil". */
+  const [regiao, setRegiao] = useState("");
+  const regioes = [...new Set(ufs.map((u) => u.regiao).filter((r): r is string => Boolean(r)))].sort();
   const [metrica, setMetrica] = useState<"taxa" | "absoluto">("taxa");
   const [dados, setDados] = useState<Resposta>(inicial);
   const [carregando, setCarregando] = useState(false);
@@ -66,12 +69,13 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
    * (cada doença tem uma série diferente; febre amarela tem anos sem casos, por exemplo).
    */
   const buscar = useCallback(
-    async (novoAgravo: AgravoId, novaUf: string, novoAno?: number) => {
+    async (novoAgravo: AgravoId, novaUf: string, novoAno?: number, novaRegiao = "") => {
       setCarregando(true);
       setErro(null);
       try {
         const qs = new URLSearchParams({ agravo: novoAgravo, uf: novaUf });
         if (novoAno) qs.set("ano", String(novoAno));
+        if (novaRegiao && novaUf === "BR") qs.set("regiao", novaRegiao);
         const r = await fetch(`/api/indicadores?${qs}`, { cache: "no-store" });
         if (r.status === 404) {
           const corpo = await r.json();
@@ -107,9 +111,9 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
       primeiraRenderizacao.current = false;
       return;
     }
-    void buscar(agravo, uf, ano);
+    void buscar(agravo, uf, ano, regiao);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ano, uf]);
+  }, [ano, uf, regiao]);
 
   const trocarAgravo = (novo: AgravoId) => {
     if (novo === agravo) return;
@@ -119,7 +123,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
     if (novo === "srag") url.searchParams.delete("agravo");
     else url.searchParams.set("agravo", novo);
     window.history.replaceState(null, "", url);
-    void buscar(novo, uf);
+    void buscar(novo, uf, undefined, regiao);
   };
 
   const linhas = dados.linhas;
@@ -157,7 +161,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
     [linhas, metrica],
   );
 
-  const csvHref = `/api/export?agravo=${agravo}&ano=${ano}&uf=${uf}`;
+  const csvHref = `/api/export?agravo=${agravo}&ano=${ano}&uf=${uf}${regiao && uf === "BR" ? `&regiao=${encodeURIComponent(regiao)}` : ""}`;
   const disponivel = dados.disponivel && dados.parametros.agravo === agravo;
 
   return (
@@ -191,6 +195,31 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
           </div>
 
           <div className="flex items-center gap-2">
+            <label htmlFor="regiao" className="kicker">
+              Região
+            </label>
+            <select
+              id="regiao"
+              value={regiao}
+              disabled={!disponivel}
+              onChange={(e) => {
+                const r = e.target.value;
+                setRegiao(r);
+                // UF fora da nova região volta para o total da região
+                if (r && uf !== "BR" && ufs.find((u) => u.sigla === uf)?.regiao !== r) setUf("BR");
+              }}
+              className="mono border border-line-strong px-3 py-1.5 text-[13px] transition-colors hover:border-brand focus:border-brand focus:outline-none"
+            >
+              <option value="">Todas</option>
+              {regioes.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
             <label htmlFor="uf" className="kicker">
               Território
             </label>
@@ -201,8 +230,9 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
               onChange={(e) => setUf(e.target.value)}
               className="mono border border-line-strong px-3 py-1.5 text-[13px] transition-colors hover:border-brand focus:border-brand focus:outline-none"
             >
-              <option value="BR">Brasil (todas as UFs)</option>
+              <option value="BR">{regiao ? `${regiao} (todas as UFs)` : "Brasil (todas as UFs)"}</option>
               {[...ufs]
+                .filter((u) => !regiao || u.regiao === regiao)
                 .sort((a, b) => a.nome.localeCompare(b.nome))
                 .map((u) => (
                   <option key={u.codigo} value={u.sigla}>
@@ -262,7 +292,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
             </p>
             <button
               type="button"
-              onClick={() => void buscar(agravo, uf, ano)}
+              onClick={() => void buscar(agravo, uf, ano, regiao)}
               className="mono rounded-lg border border-danger/40 px-3 py-1.5 text-[13px] text-danger transition-colors hover:bg-danger hover:text-white"
             >
               Tentar novamente
@@ -288,7 +318,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
         {/* ------------------------------------------------------------- KPIs */}
         <div className={`hairline-grid grid gap-px bg-line transition-opacity duration-300 sm:grid-cols-2 lg:grid-cols-4 ${carregando ? "opacity-60" : ""}`}>
           <Stat
-            rotulo={`${def.nome} · ${def.unidadeContagem} ${def.metodoColeta === "censo" ? "" : "estimados"} · ${selecionada ? selecionada.ufSigla : "Brasil"}`}
+            rotulo={`${def.nome} · ${def.unidadeContagem} ${def.metodoColeta === "censo" ? "" : "estimados"} · ${selecionada ? selecionada.ufSigla : regiao || "Brasil"}`}
             valor={compacto(selecionada ? selecionada.notificacoesEstimadas : resumo.notificacoes)}
             nota={`${ano} · ${def.metodoColeta === "censo" ? "" : "amostra de "}${int(selecionada ? selecionada.notificacoesAmostra : linhas.reduce((s, l) => s + l.notificacoesAmostra, 0))} registros${def.metodoColeta === "censo" ? " (censo)" : ""}`}
             destaque
@@ -352,7 +382,7 @@ export function DashboardClient({ ufs, inicial, estados }: Props) {
           <section aria-labelledby="serie" className="box p-6">
             <div className="flex items-baseline justify-between">
               <h2 id="serie" className="font-display text-xl">
-                Série mensal {selecionada ? `· ${selecionada.ufSigla}` : "· Brasil"}
+                Série mensal {selecionada ? `· ${selecionada.ufSigla}` : `· ${regiao || "Brasil"}`}
               </h2>
               <span className="kicker">{agravo === "dengue" ? "por semana epidemiológica" : "por data de primeiros sintomas"}</span>
             </div>

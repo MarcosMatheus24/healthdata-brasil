@@ -1,12 +1,13 @@
 import type { Request, Response } from "express";
 import { AGRAVOS, lerAgravo } from "../lib/agravos";
-import { agravoDisponivel, anoReferencia, dadosAgravo, getBase, linhasIndicadores } from "../lib/data";
+import { agravoDisponivel, anoReferencia, dadosAgravo, getBase, linhasIndicadores, ufsDaRegiao } from "../lib/data";
 import { param } from "../util";
 
 const TEXTO = "text/plain; charset=utf-8";
 
 /**
  * GET /api/export?agravo=zika&ano=2025&uf=BR
+ * GET /api/export?agravo=dengue&ano=2024&uf=BR&regiao=Sul
  * Exporta o agregado com a proveniência embutida no próprio arquivo:
  * fonte, período, data da consulta, fração amostral e aviso de agregação.
  */
@@ -28,7 +29,9 @@ export async function exportar(req: Request, res: Response) {
   const ano = Number(param(req, "ano") ?? anoReferencia(base, agravo));
   const uf = (param(req, "uf") ?? "BR").toUpperCase();
 
-  const linhas = linhasIndicadores(base, { ano, agravo }).filter((l) => uf === "BR" || l.ufSigla === uf);
+  // região só vale com uf=BR (mesma regra de /api/indicadores)
+  const daRegiao = uf === "BR" ? ufsDaRegiao(base, param(req, "regiao")) : null;
+  const linhas = linhasIndicadores(base, { ano, agravo }).filter((l) => (uf === "BR" ? !daRegiao || daRegiao.has(l.ufSigla) : l.ufSigla === uf));
   const coleta = dados.coleta;
   const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 

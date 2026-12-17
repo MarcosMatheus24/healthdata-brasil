@@ -79,6 +79,23 @@ export type DadosAgravo = {
   camposFonte?: string[];
   perfilGlobal?: PerfilUF | null;
   ufs: AgravoUF[];
+  /** Série mensal de cada capital (comparação entre capitais). Ausente em coletas antigas. */
+  capitais?: SerieCapital[];
+};
+
+/** Série mensal de uma capital. `porMesEstimado` = `porMes` quando a capital é observada inteira. */
+export type SerieCapital = {
+  codigo: string;
+  nome: string | null;
+  ufSigla: string | null;
+  porMes: Record<string, number>;
+  porMesEstimado: Record<string, number>;
+};
+
+export type PopulacaoMunicipio = {
+  municipioCodigo: string;
+  ano: number;
+  populacao: number;
 };
 
 export type Coleta = {
@@ -150,6 +167,8 @@ export type Meta = {
     fracaoAmostralGlobal: number;
   };
   perfilGlobal: PerfilUF;
+  /** Séries das capitais na coleta de SRAG (meta.json). */
+  capitais?: SerieCapital[];
 };
 
 export type Municipio = {

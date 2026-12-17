@@ -49,7 +49,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  CAPITAIS_6,
   Contagem,
+  capitaisDe,
   coletarEstrato,
   expandir,
   normalizarFebreAmarela,
@@ -182,6 +184,7 @@ export function gravarCompacto(id, { compacto, estratos, recurso, camposFonte = 
     qualidade: compacto.q,
     perfilGlobal: perfilGlobal(ufs),
     ufs,
+    capitais: capitaisDe(compacto, ctx.municipios),
   });
   log(`  ${id}: ${compacto.q.contados.toLocaleString("pt-BR")} casos de ${compacto.q.lidos.toLocaleString("pt-BR")} registros lidos · ${ufs.length} UFs`);
 }
@@ -280,6 +283,7 @@ async function coletarSrag(ctx) {
     },
     perfilGlobal: perfilGlobal(ufs),
     camposFonte: camposDe(brutos),
+    capitais: capitaisDe(compacto, ctx.municipios),
   };
   escrever("meta.json", meta);
   escrever("srag.json", ufs);
@@ -453,8 +457,29 @@ async function territorios() {
     log(`  indisponível (${err.message}) — usando municipios.json existente (${municipios.length})`);
   }
 
+  // População das capitais por ano (denominador da taxa na comparação entre capitais).
+  log("IBGE: população das capitais (agregado 6579, nível N6)");
+  const capitais7 = CAPITAIS_6.map((c6) => municipios.find((m) => String(m.codigo).startsWith(c6))?.codigo).filter(Boolean);
+  const popCapitais = [];
+  if (capitais7.length) {
+    for (const ano of ANOS_POPULACAO) {
+      try {
+        const { data } = await getJson(`${IBGE_BASE}/v3/agregados/6579/periodos/${ano}/variaveis/9324?localidades=N6[${capitais7.join(",")}]`);
+        for (const s of data?.[0]?.resultados?.[0]?.series ?? []) {
+          const valor = num(s.serie?.[String(ano)]);
+          if (valor) popCapitais.push({ municipioCodigo: String(s.localidade.id), ano, populacao: valor });
+        }
+      } catch (err) {
+        log(`  ${ano}: indisponível (${err.message})`);
+      }
+    }
+    log(`  ${popCapitais.length} pares capital × ano`);
+  }
+  const popCapitaisFinal = popCapitais.length ? popCapitais : anterior("populacao-capitais.json") ?? [];
+
   escrever("ufs.json", ufs);
   escrever("populacao.json", popFinal);
+  escrever("populacao-capitais.json", popCapitaisFinal);
   fs.writeFileSync(path.join(SNAP_DIR, "municipios.json"), JSON.stringify(municipios));
   return { ufs, municipios };
 }

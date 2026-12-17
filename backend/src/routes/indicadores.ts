@@ -5,8 +5,9 @@ import { CACHE_60S, param } from "../util";
 
 /**
  * GET /api/indicadores?agravo=zika&ano=2025&uf=BA
+ * GET /api/indicadores?agravo=dengue&ano=2024&regiao=Nordeste  (região: só com uf=BR)
  *
- * agravo: srag (padrão) | zika | febreamarela
+ * agravo: srag (padrão) | dengue | zika | febreamarela
  * Agregados normalizados e validados: casos (pela definição do agravo), óbitos,
  * taxa por 100 mil, letalidade e cobertura amostral por UF.
  *
@@ -27,10 +28,14 @@ export async function indicadores(req: Request, res: Response) {
 
   const base = await getBase();
   const uf = (param(req, "uf") ?? "BR").toUpperCase();
+  const regiao = param(req, "regiao") ?? null;
+  if (regiao && !base.ufs.some((u) => u.regiao === regiao)) {
+    return res.status(400).json({ erro: "regiao_invalida", mensagem: `Região "${regiao}" não existe.`, regioes: [...new Set(base.ufs.map((u) => u.regiao))] });
+  }
   const anoParam = param(req, "ano");
 
   if (!agravoDisponivel(base, agravo)) {
-    return res.set("Cache-Control", CACHE_60S).json(montarIndicadores(base, agravo, { uf }));
+    return res.set("Cache-Control", CACHE_60S).json(montarIndicadores(base, agravo, { uf, regiao }));
   }
 
   const anos = anosDisponiveis(base, agravo);
@@ -44,7 +49,7 @@ export async function indicadores(req: Request, res: Response) {
     });
   }
 
-  const resposta = montarIndicadores(base, agravo, { ano, uf });
+  const resposta = montarIndicadores(base, agravo, { ano, uf, regiao });
 
   if (uf !== "BR" && resposta.linhas.length === 0) {
     return res.status(404).json({

@@ -2,6 +2,7 @@ import { Router, type Request, type RequestHandler, type Response } from "expres
 import { limitar } from "../middleware/limite";
 import { agravos } from "./agravos";
 import { base } from "./base";
+import { compararRota } from "./comparar";
 import { exportar } from "./export";
 import { fontesStatus } from "./fontes";
 import { indicadores } from "./indicadores";
@@ -32,6 +33,7 @@ rotas.get("/saude", h(saude));
 rotas.get("/agravos", h(agravos));
 rotas.get("/fontes/status", h(fontesStatus));
 rotas.get("/indicadores", h(indicadores));
+rotas.get("/comparar", h(compararRota));
 rotas.get("/territorios", h(territorios));
 rotas.get("/export", h(exportar));
 rotas.post("/integracoes/validar", limitar(20, 60_000), h(validar));

@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 const NAV = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/mapa", label: "Mapa" },
+  { href: "/comparar", label: "Comparar" },
   { href: "/integracoes", label: "Integrações" },
   { href: "/metodologia", label: "Metodologia" },
 ];

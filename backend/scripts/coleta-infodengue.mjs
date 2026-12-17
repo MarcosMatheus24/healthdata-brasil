@@ -264,12 +264,19 @@ export async function coletarDengueInfoDengue({
   const perfilGlobal = { classificacao: {}, evolucao: {}, uti: {}, hospitalizacao: {}, vacinaGripe: {}, sexo: {}, faixaEtaria: {} };
   const ufsSaida = [];
   const estratosMet = [];
+  // A capital entra sempre (estrato certo): a série dela é observada, não estimada.
+  const capitais = [];
 
   for (const e of estratos) {
     const resumos = e.municipios
       .map((m) => ({ m, r: porCodigo.get(m.codigo) }))
       .filter(({ r }) => r?.dados)
       .map(({ m, r }) => ({ m, s: resumirMunicipio(r.dados, { anoInicial, anoFinal }) }));
+
+    for (const { m, s } of resumos) {
+      if (!m.capital) continue;
+      capitais.push({ codigo: m.codigo, nome: m.nome, ufSigla: e.uf, porMes: s.porMes, porMesEstimado: s.porMes });
+    }
 
     const porAno = {};
     const porMes = {};
@@ -416,5 +423,6 @@ export async function coletarDengueInfoDengue({
     qualidade,
     perfilGlobal,
     ufs: ufsSaida,
+    capitais: capitais.sort((a, b) => a.codigo.localeCompare(b.codigo)),
   };
 }

@@ -1,0 +1,2972 @@
+[
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2001,
+    "populacao": 261430
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2001,
+    "populacao": 817444
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2001,
+    "populacao": 295898
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2001,
+    "populacao": 1451958
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2001,
+    "populacao": 2485702
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2001,
+    "populacao": 2183612
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2001,
+    "populacao": 2097447
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2001,
+    "populacao": 296012
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2001,
+    "populacao": 1111622
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2001,
+    "populacao": 889129
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2001,
+    "populacao": 492894
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2001,
+    "populacao": 679281
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2001,
+    "populacao": 2258857
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2001,
+    "populacao": 1304314
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2001,
+    "populacao": 607441
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2001,
+    "populacao": 1620219
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2001,
+    "populacao": 1437190
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2001,
+    "populacao": 728881
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2001,
+    "populacao": 5897485
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2001,
+    "populacao": 722144
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2001,
+    "populacao": 1373313
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2001,
+    "populacao": 342264
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2001,
+    "populacao": 208514
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2001,
+    "populacao": 352401
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2001,
+    "populacao": 10499133
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2001,
+    "populacao": 468297
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2001,
+    "populacao": 150884
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2002,
+    "populacao": 267740
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2002,
+    "populacao": 833261
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2002,
+    "populacao": 306583
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2002,
+    "populacao": 1488805
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2002,
+    "populacao": 2520504
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2002,
+    "populacao": 2219837
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2002,
+    "populacao": 2145839
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2002,
+    "populacao": 299357
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2002,
+    "populacao": 1129274
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2002,
+    "populacao": 906567
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2002,
+    "populacao": 500288
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2002,
+    "populacao": 692549
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2002,
+    "populacao": 2284468
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2002,
+    "populacao": 1322683
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2002,
+    "populacao": 619049
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2002,
+    "populacao": 1644600
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2002,
+    "populacao": 1449135
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2002,
+    "populacao": 740016
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2002,
+    "populacao": 5937253
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2002,
+    "populacao": 734505
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2002,
+    "populacao": 1383454
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2002,
+    "populacao": 347844
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2002,
+    "populacao": 214541
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2002,
+    "populacao": 360601
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2002,
+    "populacao": 10600060
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2002,
+    "populacao": 473991
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2002,
+    "populacao": 161137
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2003,
+    "populacao": 274555
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2003,
+    "populacao": 849734
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2003,
+    "populacao": 318761
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2003,
+    "populacao": 1527314
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2003,
+    "populacao": 2556429
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2003,
+    "populacao": 2256233
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2003,
+    "populacao": 2189789
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2003,
+    "populacao": 302633
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2003,
+    "populacao": 1146106
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2003,
+    "populacao": 923526
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2003,
+    "populacao": 508156
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2003,
+    "populacao": 705975
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2003,
+    "populacao": 2305812
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2003,
+    "populacao": 1342202
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2003,
+    "populacao": 628838
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2003,
+    "populacao": 1671194
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2003,
+    "populacao": 1461320
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2003,
+    "populacao": 751464
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2003,
+    "populacao": 5974081
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2003,
+    "populacao": 744794
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2003,
+    "populacao": 1394085
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2003,
+    "populacao": 353961
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2003,
+    "populacao": 221027
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2003,
+    "populacao": 369102
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2003,
+    "populacao": 10677019
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2003,
+    "populacao": 479767
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2003,
+    "populacao": 172176
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2004,
+    "populacao": 286082
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2004,
+    "populacao": 884320
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2004,
+    "populacao": 326466
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2004,
+    "populacao": 1592555
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2004,
+    "populacao": 2631831
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2004,
+    "populacao": 2332657
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2004,
+    "populacao": 2282049
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2004,
+    "populacao": 309507
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2004,
+    "populacao": 1181438
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2004,
+    "populacao": 959124
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2004,
+    "populacao": 524666
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2004,
+    "populacao": 734164
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2004,
+    "populacao": 2350564
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2004,
+    "populacao": 1386482
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2004,
+    "populacao": 649410
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2004,
+    "populacao": 1727010
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2004,
+    "populacao": 1486869
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2004,
+    "populacao": 775477
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2004,
+    "populacao": 6051399
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2004,
+    "populacao": 766081
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2004,
+    "populacao": 1416363
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2004,
+    "populacao": 380884
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2004,
+    "populacao": 236319
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2004,
+    "populacao": 386913
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2004,
+    "populacao": 10838581
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2004,
+    "populacao": 491898
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2004,
+    "populacao": 187639
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2005,
+    "populacao": 305731
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2005,
+    "populacao": 903463
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2005,
+    "populacao": 355408
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2005,
+    "populacao": 1644690
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2005,
+    "populacao": 2673560
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2005,
+    "populacao": 2374944
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2005,
+    "populacao": 2333108
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2005,
+    "populacao": 313312
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2005,
+    "populacao": 1201006
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2005,
+    "populacao": 978824
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2005,
+    "populacao": 533800
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2005,
+    "populacao": 749768
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2005,
+    "populacao": 2375329
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2005,
+    "populacao": 1405871
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2005,
+    "populacao": 660798
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2005,
+    "populacao": 1757904
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2005,
+    "populacao": 1501008
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2005,
+    "populacao": 788773
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2005,
+    "populacao": 6094183
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2005,
+    "populacao": 778040
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2005,
+    "populacao": 1428696
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2005,
+    "populacao": 373917
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2005,
+    "populacao": 242179
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2005,
+    "populacao": 396778
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2005,
+    "populacao": 10927985
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2005,
+    "populacao": 498619
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2005,
+    "populacao": 208165
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2006,
+    "populacao": 314127
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2006,
+    "populacao": 922458
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2006,
+    "populacao": 368367
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2006,
+    "populacao": 1688524
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2006,
+    "populacao": 2714018
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2006,
+    "populacao": 2416920
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2006,
+    "populacao": 2383784
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2006,
+    "populacao": 317085
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2006,
+    "populacao": 1220412
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2006,
+    "populacao": 998385
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2006,
+    "populacao": 542861
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2006,
+    "populacao": 765247
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2006,
+    "populacao": 2399920
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2006,
+    "populacao": 1428368
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2006,
+    "populacao": 672081
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2006,
+    "populacao": 1788559
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2006,
+    "populacao": 1515052
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2006,
+    "populacao": 801971
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2006,
+    "populacao": 6136652
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2006,
+    "populacao": 789896
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2006,
+    "populacao": 1440939
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2006,
+    "populacao": 380974
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2006,
+    "populacao": 249655
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2006,
+    "populacao": 406564
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2006,
+    "populacao": 11016703
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2006,
+    "populacao": 505286
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2006,
+    "populacao": 220889
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2008,
+    "populacao": 301399
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2008,
+    "populacao": 924147
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2008,
+    "populacao": 359022
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2008,
+    "populacao": 1709008
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2008,
+    "populacao": 2948724
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2008,
+    "populacao": 2473614
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2008,
+    "populacao": 2557159
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2008,
+    "populacao": 317815
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2008,
+    "populacao": 1265391
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2008,
+    "populacao": 986825
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2008,
+    "populacao": 544740
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2008,
+    "populacao": 747190
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2008,
+    "populacao": 2434632
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2008,
+    "populacao": 1424120
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2008,
+    "populacao": 693080
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2008,
+    "populacao": 1828095
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2008,
+    "populacao": 1549983
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2008,
+    "populacao": 794605
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2008,
+    "populacao": 6161047
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2008,
+    "populacao": 798071
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2008,
+    "populacao": 1430235
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2008,
+    "populacao": 379185
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2008,
+    "populacao": 260930
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2008,
+    "populacao": 402344
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2008,
+    "populacao": 10990252
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2008,
+    "populacao": 536784
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2008,
+    "populacao": 184014
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2009,
+    "populacao": 305954
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2009,
+    "populacao": 936314
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2009,
+    "populacao": 366484
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2009,
+    "populacao": 1738641
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2009,
+    "populacao": 2998056
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2009,
+    "populacao": 2505552
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2009,
+    "populacao": 2606885
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2009,
+    "populacao": 320156
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2009,
+    "populacao": 1281975
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2009,
+    "populacao": 997098
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2009,
+    "populacao": 550562
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2009,
+    "populacao": 755107
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2009,
+    "populacao": 2452617
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2009,
+    "populacao": 1437600
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2009,
+    "populacao": 702235
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2009,
+    "populacao": 1851215
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2009,
+    "populacao": 1561659
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2009,
+    "populacao": 802537
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2009,
+    "populacao": 6186710
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2009,
+    "populacao": 806203
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2009,
+    "populacao": 1436123
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2009,
+    "populacao": 382829
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2009,
+    "populacao": 266901
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2009,
+    "populacao": 408161
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2009,
+    "populacao": 11037593
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2009,
+    "populacao": 544039
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2009,
+    "populacao": 188645
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2011,
+    "populacao": 342299
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2011,
+    "populacao": 943110
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2011,
+    "populacao": 407023
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2011,
+    "populacao": 1832424
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2011,
+    "populacao": 2693606
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2011,
+    "populacao": 2476589
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2011,
+    "populacao": 2609998
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2011,
+    "populacao": 330526
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2011,
+    "populacao": 1318149
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2011,
+    "populacao": 1027430
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2011,
+    "populacao": 556299
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2011,
+    "populacao": 796252
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2011,
+    "populacao": 2385640
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2011,
+    "populacao": 1402056
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2011,
+    "populacao": 733155
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2011,
+    "populacao": 1764541
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2011,
+    "populacao": 1546516
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2011,
+    "populacao": 822364
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2011,
+    "populacao": 6355949
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2011,
+    "populacao": 810780
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2011,
+    "populacao": 1413094
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2011,
+    "populacao": 435732
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2011,
+    "populacao": 290741
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2011,
+    "populacao": 427298
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2011,
+    "populacao": 11316119
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2011,
+    "populacao": 579563
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2011,
+    "populacao": 235316
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2012,
+    "populacao": 348354
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2012,
+    "populacao": 953393
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2012,
+    "populacao": 415554
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2012,
+    "populacao": 1861838
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2012,
+    "populacao": 2710968
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2012,
+    "populacao": 2500194
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2012,
+    "populacao": 2648532
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2012,
+    "populacao": 333162
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2012,
+    "populacao": 1333767
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2012,
+    "populacao": 1039610
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2012,
+    "populacao": 561329
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2012,
+    "populacao": 805397
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2012,
+    "populacao": 2395785
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2012,
+    "populacao": 1410430
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2012,
+    "populacao": 742478
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2012,
+    "populacao": 1776761
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2012,
+    "populacao": 1555039
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2012,
+    "populacao": 830231
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2012,
+    "populacao": 6390290
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2012,
+    "populacao": 817590
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2012,
+    "populacao": 1416714
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2012,
+    "populacao": 442701
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2012,
+    "populacao": 296959
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2012,
+    "populacao": 433158
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2012,
+    "populacao": 11376685
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2012,
+    "populacao": 587701
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2012,
+    "populacao": 242070
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2013,
+    "populacao": 357194
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2013,
+    "populacao": 996733
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2013,
+    "populacao": 437256
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2013,
+    "populacao": 1982177
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2013,
+    "populacao": 2883682
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2013,
+    "populacao": 2551806
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2013,
+    "populacao": 2789761
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2013,
+    "populacao": 348268
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2013,
+    "populacao": 1393575
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2013,
+    "populacao": 1053922
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2013,
+    "populacao": 569830
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2013,
+    "populacao": 832352
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2013,
+    "populacao": 2479165
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2013,
+    "populacao": 1425922
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2013,
+    "populacao": 769607
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2013,
+    "populacao": 1848946
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2013,
+    "populacao": 1599513
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2013,
+    "populacao": 836475
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2013,
+    "populacao": 6429923
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2013,
+    "populacao": 853928
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2013,
+    "populacao": 1467816
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2013,
+    "populacao": 484992
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2013,
+    "populacao": 308996
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2013,
+    "populacao": 453285
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2013,
+    "populacao": 11821873
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2013,
+    "populacao": 614577
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2013,
+    "populacao": 257904
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2014,
+    "populacao": 363928
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2014,
+    "populacao": 1005319
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2014,
+    "populacao": 446757
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2014,
+    "populacao": 2020301
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2014,
+    "populacao": 2902927
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2014,
+    "populacao": 2571896
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2014,
+    "populacao": 2852372
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2014,
+    "populacao": 352104
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2014,
+    "populacao": 1412364
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2014,
+    "populacao": 1064197
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2014,
+    "populacao": 575480
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2014,
+    "populacao": 843120
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2014,
+    "populacao": 2491109
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2014,
+    "populacao": 1432844
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2014,
+    "populacao": 780738
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2014,
+    "populacao": 1864416
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2014,
+    "populacao": 1608488
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2014,
+    "populacao": 840600
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2014,
+    "populacao": 6453682
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2014,
+    "populacao": 862044
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2014,
+    "populacao": 1472482
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2014,
+    "populacao": 494013
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2014,
+    "populacao": 314900
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2014,
+    "populacao": 461524
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2014,
+    "populacao": 11895893
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2014,
+    "populacao": 623766
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2014,
+    "populacao": 265409
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2015,
+    "populacao": 370550
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2015,
+    "populacao": 1013773
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2015,
+    "populacao": 456171
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2015,
+    "populacao": 2057711
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2015,
+    "populacao": 2921087
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2015,
+    "populacao": 2591188
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2015,
+    "populacao": 2914830
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2015,
+    "populacao": 355875
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2015,
+    "populacao": 1430697
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2015,
+    "populacao": 1073893
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2015,
+    "populacao": 580489
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2015,
+    "populacao": 853622
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2015,
+    "populacao": 2502557
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2015,
+    "populacao": 1439561
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2015,
+    "populacao": 791438
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2015,
+    "populacao": 1879355
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2015,
+    "populacao": 1617183
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2015,
+    "populacao": 844245
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2015,
+    "populacao": 6476631
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2015,
+    "populacao": 869954
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2015,
+    "populacao": 1476867
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2015,
+    "populacao": 502748
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2015,
+    "populacao": 320714
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2015,
+    "populacao": 469690
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2015,
+    "populacao": 11967825
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2015,
+    "populacao": 632744
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2015,
+    "populacao": 272726
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2016,
+    "populacao": 377057
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2016,
+    "populacao": 1021709
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2016,
+    "populacao": 465495
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2016,
+    "populacao": 2094391
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2016,
+    "populacao": 2938092
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2016,
+    "populacao": 2609716
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2016,
+    "populacao": 2977216
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2016,
+    "populacao": 359555
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2016,
+    "populacao": 1448639
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2016,
+    "populacao": 1082935
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2016,
+    "populacao": 585367
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2016,
+    "populacao": 863982
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2016,
+    "populacao": 2513451
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2016,
+    "populacao": 1446042
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2016,
+    "populacao": 801718
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2016,
+    "populacao": 1893997
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2016,
+    "populacao": 1625583
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2016,
+    "populacao": 847430
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2016,
+    "populacao": 6498837
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2016,
+    "populacao": 877662
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2016,
+    "populacao": 1481019
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2016,
+    "populacao": 511219
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2016,
+    "populacao": 326419
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2016,
+    "populacao": 477798
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2016,
+    "populacao": 12038175
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2016,
+    "populacao": 641523
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2016,
+    "populacao": 279856
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2017,
+    "populacao": 383443
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2017,
+    "populacao": 1029129
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2017,
+    "populacao": 474706
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2017,
+    "populacao": 2130264
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2017,
+    "populacao": 2953986
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2017,
+    "populacao": 2627482
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2017,
+    "populacao": 3039444
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2017,
+    "populacao": 363140
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2017,
+    "populacao": 1466105
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2017,
+    "populacao": 1091868
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2017,
+    "populacao": 590118
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2017,
+    "populacao": 874210
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2017,
+    "populacao": 2523794
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2017,
+    "populacao": 1452275
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2017,
+    "populacao": 811598
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2017,
+    "populacao": 1908359
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2017,
+    "populacao": 1633697
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2017,
+    "populacao": 850198
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2017,
+    "populacao": 6520266
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2017,
+    "populacao": 885180
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2017,
+    "populacao": 1484941
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2017,
+    "populacao": 519436
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2017,
+    "populacao": 332020
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2017,
+    "populacao": 485838
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2017,
+    "populacao": 12106920
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2017,
+    "populacao": 650106
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2017,
+    "populacao": 286787
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2018,
+    "populacao": 401155
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2018,
+    "populacao": 1012382
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2018,
+    "populacao": 493634
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2018,
+    "populacao": 2145444
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2018,
+    "populacao": 2857329
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2018,
+    "populacao": 2643247
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2018,
+    "populacao": 2974703
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2018,
+    "populacao": 358267
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2018,
+    "populacao": 1495705
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2018,
+    "populacao": 1094667
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2018,
+    "populacao": 607153
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2018,
+    "populacao": 885711
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2018,
+    "populacao": 2501576
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2018,
+    "populacao": 1485732
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2018,
+    "populacao": 800323
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2018,
+    "populacao": 1917185
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2018,
+    "populacao": 1637834
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2018,
+    "populacao": 861442
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2018,
+    "populacao": 6688927
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2018,
+    "populacao": 877640
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2018,
+    "populacao": 1479101
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2018,
+    "populacao": 519531
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2018,
+    "populacao": 375374
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2018,
+    "populacao": 492977
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2018,
+    "populacao": 12176866
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2018,
+    "populacao": 648939
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2018,
+    "populacao": 291855
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2019,
+    "populacao": 407319
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2019,
+    "populacao": 1018948
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2019,
+    "populacao": 503327
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2019,
+    "populacao": 2182763
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2019,
+    "populacao": 2872347
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2019,
+    "populacao": 2669342
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2019,
+    "populacao": 3015268
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2019,
+    "populacao": 362097
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2019,
+    "populacao": 1516113
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2019,
+    "populacao": 1101884
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2019,
+    "populacao": 612547
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2019,
+    "populacao": 895982
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2019,
+    "populacao": 2512070
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2019,
+    "populacao": 1492745
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2019,
+    "populacao": 809015
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2019,
+    "populacao": 1933105
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2019,
+    "populacao": 1645727
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2019,
+    "populacao": 864845
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2019,
+    "populacao": 6718903
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2019,
+    "populacao": 884122
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2019,
+    "populacao": 1483771
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2019,
+    "populacao": 529544
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2019,
+    "populacao": 399213
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2019,
+    "populacao": 500973
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2019,
+    "populacao": 12252023
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2019,
+    "populacao": 657013
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2019,
+    "populacao": 299127
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2020,
+    "populacao": 413418
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2020,
+    "populacao": 1025360
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2020,
+    "populacao": 512902
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2020,
+    "populacao": 2219580
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2020,
+    "populacao": 2886698
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2020,
+    "populacao": 2686612
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2020,
+    "populacao": 3055149
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2020,
+    "populacao": 365855
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2020,
+    "populacao": 1536097
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2020,
+    "populacao": 1108975
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2020,
+    "populacao": 618124
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2020,
+    "populacao": 906092
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2020,
+    "populacao": 2521564
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2020,
+    "populacao": 1499641
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2020,
+    "populacao": 817511
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2020,
+    "populacao": 1948626
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2020,
+    "populacao": 1653461
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2020,
+    "populacao": 868075
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2020,
+    "populacao": 6747815
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2020,
+    "populacao": 890480
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2020,
+    "populacao": 1488252
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2020,
+    "populacao": 539354
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2020,
+    "populacao": 419652
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2020,
+    "populacao": 508826
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2020,
+    "populacao": 12325232
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2020,
+    "populacao": 664908
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2020,
+    "populacao": 306296
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2021,
+    "populacao": 419452
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2021,
+    "populacao": 1031597
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2021,
+    "populacao": 522357
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2021,
+    "populacao": 2255903
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2021,
+    "populacao": 2900319
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2021,
+    "populacao": 2703391
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2021,
+    "populacao": 3094325
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2021,
+    "populacao": 369534
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2021,
+    "populacao": 1555626
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2021,
+    "populacao": 1115932
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2021,
+    "populacao": 623614
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2021,
+    "populacao": 916001
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2021,
+    "populacao": 2530701
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2021,
+    "populacao": 1506420
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2021,
+    "populacao": 825796
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2021,
+    "populacao": 1963726
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2021,
+    "populacao": 1661017
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2021,
+    "populacao": 871126
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2021,
+    "populacao": 6775561
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2021,
+    "populacao": 896708
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2021,
+    "populacao": 1492530
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2021,
+    "populacao": 548952
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2021,
+    "populacao": 436591
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2021,
+    "populacao": 516524
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2021,
+    "populacao": 12396372
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2021,
+    "populacao": 672614
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2021,
+    "populacao": 313349
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2024,
+    "populacao": 387852
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2024,
+    "populacao": 994464
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2024,
+    "populacao": 487200
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2024,
+    "populacao": 2279686
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2024,
+    "populacao": 2568928
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2024,
+    "populacao": 2574412
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2024,
+    "populacao": 2982818
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2024,
+    "populacao": 342800
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2024,
+    "populacao": 1494599
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2024,
+    "populacao": 1088057
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2024,
+    "populacao": 682932
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2024,
+    "populacao": 954537
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2024,
+    "populacao": 2416339
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2024,
+    "populacao": 1398531
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2024,
+    "populacao": 888679
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2024,
+    "populacao": 1829225
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2024,
+    "populacao": 1587707
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2024,
+    "populacao": 902644
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2024,
+    "populacao": 6729894
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2024,
+    "populacao": 785368
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2024,
+    "populacao": 1389322
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2024,
+    "populacao": 514873
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2024,
+    "populacao": 470169
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2024,
+    "populacao": 576361
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2024,
+    "populacao": 11895578
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2024,
+    "populacao": 628849
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2024,
+    "populacao": 323625
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2025,
+    "populacao": 389001
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2025,
+    "populacao": 994952
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2025,
+    "populacao": 489676
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2025,
+    "populacao": 2303732
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2025,
+    "populacao": 2564204
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2025,
+    "populacao": 2578483
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2025,
+    "populacao": 2996899
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2025,
+    "populacao": 343378
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2025,
+    "populacao": 1503256
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2025,
+    "populacao": 1089215
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2025,
+    "populacao": 691875
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2025,
+    "populacao": 962883
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2025,
+    "populacao": 2415872
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2025,
+    "populacao": 1397315
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2025,
+    "populacao": 897633
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2025,
+    "populacao": 1830795
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2025,
+    "populacao": 1588376
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2025,
+    "populacao": 905692
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2025,
+    "populacao": 6730729
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2025,
+    "populacao": 784249
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2025,
+    "populacao": 1388794
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2025,
+    "populacao": 517709
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2025,
+    "populacao": 485477
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2025,
+    "populacao": 587486
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2025,
+    "populacao": 11904961
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2025,
+    "populacao": 621408
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2025,
+    "populacao": 328499
+  },
+  {
+    "municipioCodigo": "1200401",
+    "ano": 2026,
+    "populacao": 390058
+  },
+  {
+    "municipioCodigo": "2704302",
+    "ano": 2026,
+    "populacao": 995134
+  },
+  {
+    "municipioCodigo": "1600303",
+    "ano": 2026,
+    "populacao": 491987
+  },
+  {
+    "municipioCodigo": "1302603",
+    "ano": 2026,
+    "populacao": 2327101
+  },
+  {
+    "municipioCodigo": "2927408",
+    "ano": 2026,
+    "populacao": 2559945
+  },
+  {
+    "municipioCodigo": "2304400",
+    "ano": 2026,
+    "populacao": 2582360
+  },
+  {
+    "municipioCodigo": "5300108",
+    "ano": 2026,
+    "populacao": 3009996
+  },
+  {
+    "municipioCodigo": "3205309",
+    "ano": 2026,
+    "populacao": 343935
+  },
+  {
+    "municipioCodigo": "5208707",
+    "ano": 2026,
+    "populacao": 1511709
+  },
+  {
+    "municipioCodigo": "2111300",
+    "ano": 2026,
+    "populacao": 1090229
+  },
+  {
+    "municipioCodigo": "5103403",
+    "ano": 2026,
+    "populacao": 698917
+  },
+  {
+    "municipioCodigo": "5002704",
+    "ano": 2026,
+    "populacao": 970843
+  },
+  {
+    "municipioCodigo": "3106200",
+    "ano": 2026,
+    "populacao": 2415451
+  },
+  {
+    "municipioCodigo": "1501402",
+    "ano": 2026,
+    "populacao": 1396157
+  },
+  {
+    "municipioCodigo": "2507507",
+    "ano": 2026,
+    "populacao": 906093
+  },
+  {
+    "municipioCodigo": "4106902",
+    "ano": 2026,
+    "populacao": 1832183
+  },
+  {
+    "municipioCodigo": "2611606",
+    "ano": 2026,
+    "populacao": 1588983
+  },
+  {
+    "municipioCodigo": "2211001",
+    "ano": 2026,
+    "populacao": 908012
+  },
+  {
+    "municipioCodigo": "3304557",
+    "ano": 2026,
+    "populacao": 6731133
+  },
+  {
+    "municipioCodigo": "2408102",
+    "ano": 2026,
+    "populacao": 783196
+  },
+  {
+    "municipioCodigo": "4314902",
+    "ano": 2026,
+    "populacao": 1388791
+  },
+  {
+    "municipioCodigo": "1100205",
+    "ano": 2026,
+    "populacao": 520379
+  },
+  {
+    "municipioCodigo": "1400100",
+    "ano": 2026,
+    "populacao": 500965
+  },
+  {
+    "municipioCodigo": "4205407",
+    "ano": 2026,
+    "populacao": 598370
+  },
+  {
+    "municipioCodigo": "3550308",
+    "ano": 2026,
+    "populacao": 11911337
+  },
+  {
+    "municipioCodigo": "2800308",
+    "ano": 2026,
+    "populacao": 623328
+  },
+  {
+    "municipioCodigo": "1721000",
+    "ano": 2026,
+    "populacao": 333154
+  }
+]
