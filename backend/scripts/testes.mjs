@@ -166,5 +166,20 @@ console.log(`\nHealthData Brasil — testes de fumaça em ${BASE}\n`);
   ok("comparar: capital sem série não vira zero", zika.corpo?.linhas?.[0]?.valores?.[0]?.casosEstimados === null);
 }
 
+// 10. várias doenças na mesma comparação
+{
+  const { status, corpo } = await json("/api/comparar?agravos=dengue,zika,srag,febreamarela&recortes=UF:BA,CAP:2927408&periodos=2023,2024");
+  ok("várias doenças: 200 com as 4 doenças", status === 200 && corpo?.agravos?.length === 4 && corpo?.porAgravo?.length === 4, `status ${status}`);
+  const chaves = (corpo?.linhas ?? []).map((l) => l.chave);
+  ok("várias doenças: uma linha por doença na UF", ["dengue|UF:BA", "zika|UF:BA", "srag|UF:BA", "febreamarela|UF:BA"].every((c) => chaves.includes(c)), chaves.join(","));
+  ok("várias doenças: capital só onde há série (dengue)", chaves.filter((c) => c.endsWith("CAP:2927408")).join(",") === "dengue|CAP:2927408", chaves.join(","));
+  const so = await json("/api/comparar?agravo=zika&recortes=UF:BA&periodos=2023,2024");
+  const junto = corpo?.linhas?.find((l) => l.chave === "zika|UF:BA");
+  ok("várias doenças: mesmos números da comparação individual", JSON.stringify(junto?.valores) === JSON.stringify(so.corpo?.linhas?.[0]?.valores));
+  ok("várias doenças: aviso de definições diferentes", corpo?.avisos?.some((t) => t.includes("Doenças diferentes")));
+  const invalida = await json("/api/comparar?agravos=dengue,sarampo");
+  ok("várias doenças: doença inexistente retorna 400", invalida.status === 400, `status ${invalida.status}`);
+}
+
 console.log(`\n${passou} verificações ok, ${falhou} falha(s)\n`);
 process.exit(falhou === 0 ? 0 : 1);

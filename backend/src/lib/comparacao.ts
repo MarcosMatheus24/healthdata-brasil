@@ -21,7 +21,7 @@ import { dadosAgravo, populacaoDaUf, type Base } from "./data";
  *    coberto fica "sem dados", nunca zero.
  */
 
-export const LIMITES = { recortes: 12, periodos: 4, mesesPorPeriodo: 240 };
+export const LIMITES = { recortes: 12, periodos: 4, mesesPorPeriodo: 240, agravos: 4 };
 const SUPRESSAO = 5;
 
 export type NivelRecorte = "brasil" | "regiao" | "uf" | "capital";
@@ -53,6 +53,9 @@ export type Variacao = {
 };
 
 export type LinhaComparacao = {
+  /** Chave única da linha: doença + recorte (várias doenças podem ter o mesmo recorte). */
+  chave: string;
+  agravo: AgravoId;
   id: string;
   nivel: NivelRecorte;
   rotulo: string;
@@ -64,15 +67,32 @@ export type LinhaComparacao = {
   series: { mes: string; valor: number | null }[][];
   /** Recorte medido por amostra (estimado) ou observado inteiro. */
   tipo: "estimado" | "observado";
+  /** A coleta da doença não tem série para este recorte (capital em coleta antiga). */
+  semSerie: boolean;
 };
 
 export type OpcoesComparacao = {
   regioes: string[];
   ufs: { sigla: string; nome: string; regiao: string | null }[];
-  capitais: { codigo: string; nome: string; ufSigla: string; regiao: string | null; disponivel: boolean }[];
+  capitais: { codigo: string; nome: string; ufSigla: string; regiao: string | null; disponivel: boolean; agravosComSerie: AgravoId[] }[];
+};
+
+/** O que vale para cada doença da comparação (definição, fonte e cobertura da coleta). */
+export type ResumoAgravoComparacao = {
+  agravo: AgravoId;
+  nome: string;
+  definicao: string;
+  unidadeContagem: string;
+  fonte: string;
+  metodoColeta: "amostragem" | "censo";
+  cobertura: { inicio: string | null; fim: string | null };
+  capitaisDisponiveis: boolean;
 };
 
 export type RespostaComparacao = {
+  /** Doenças comparadas, na ordem pedida. `agravo` e os campos abaixo dele repetem a 1ª (compatibilidade). */
+  agravos: AgravoId[];
+  porAgravo: ResumoAgravoComparacao[];
   agravo: AgravoId;
   definicao: string;
   unidadeContagem: string;
@@ -366,7 +386,10 @@ export function opcoesComparacao(base: Base, agravo: AgravoId): OpcoesComparacao
     ufs: [...base.ufs].sort((a, b) => a.nome.localeCompare(b.nome)).map((u) => ({ sigla: u.sigla, nome: u.nome, regiao: u.regiao })),
     capitais: [...OPCOES_CAPITAIS]
       .sort((a, b) => a.nome.localeCompare(b.nome))
-      .map((c) => ({ ...c, regiao: regiaoDe.get(c.ufSigla) ?? null, disponivel: comSerie.has(c.codigo.slice(0, 6)) })),
+      .map((c) => {
+        const tem = comSerie.has(c.codigo.slice(0, 6));
+        return { ...c, regiao: regiaoDe.get(c.ufSigla) ?? null, disponivel: tem, agravosComSerie: tem ? [agravo] : [] };
+      }),
   };
 }
 
@@ -401,7 +424,7 @@ export function comparar(base: Base, agravo: AgravoId, ids: string[], periodos: 
     const r = montarRecorte(base, agravo, id);
     if (!r) continue;
     if (r.nivel === "capital" && !r.serie) {
-      avisos.push(`${r.rotulo}: a coleta atual de ${def.nome} não traz a série por capital (vem na próxima coleta).`);
+      avisos.push(`${r.rotulo}: sem série por capital na coleta atual (vem na próxima coleta).`);
     }
     const valores = periodos.map((p) => valorNoPeriodo(r.serie, p, fimCob, inicioCob));
     const variacoes = periodos.slice(1).map((_, i) => variacao(valores[0], valores[i + 1], 0, i + 1));
@@ -411,14 +434,26 @@ export function comparar(base: Base, agravo: AgravoId, ids: string[], periodos: 
         return { mes: m, valor: r.serie && coberto ? Math.round(r.serie.estimado[m] ?? 0) : null };
       }),
     );
-    linhas.push({ id: r.id, nivel: r.nivel, rotulo: r.rotulo, ufSigla: r.ufSigla, regiao: r.regiao, valores, variacoes, series, tipo: r.serie?.tipo ?? "estimado" });
+    linhas.push({ chave: `${agravo}|${r.id}`, agravo, id: r.id, nivel: r.nivel, rotulo: r.rotulo, ufSigla: r.ufSigla, regiao: r.regiao, valores, variacoes, series, tipo: r.serie?.tipo ?? "estimado", semSerie: !r.serie });
   }
 
   if (def.metodoColeta === "amostragem") {
     avisos.push("Valores estimados por amostragem: diferenças pequenas entre recortes ou períodos podem estar dentro do erro amostral.");
   }
 
+  const resumo: ResumoAgravoComparacao = {
+    agravo,
+    nome: def.nome,
+    definicao: def.rotuloContagem,
+    unidadeContagem: def.unidadeContagem,
+    fonte: def.fonte.curta,
+    metodoColeta: def.metodoColeta,
+    cobertura: { inicio: inicioCob, fim: fimCob },
+    capitaisDisponiveis: capitais.length > 0,
+  };
   return {
+    agravos: [agravo],
+    porAgravo: [resumo],
     agravo,
     definicao: def.rotuloContagem,
     unidadeContagem: def.unidadeContagem,
@@ -430,5 +465,56 @@ export function comparar(base: Base, agravo: AgravoId, ids: string[], periodos: 
     linhas,
     avisos,
     opcoes: opcoesComparacao(base, agravo),
+  };
+}
+
+/**
+ * Várias doenças na mesma comparação: roda `comparar` para cada uma e junta as
+ * linhas agrupadas por recorte (Bahia·Dengue, Bahia·Zika…). Avisos que valem
+ * para todas as doenças aparecem uma vez; os de uma doença só levam o nome dela.
+ */
+export function compararVarios(base: Base, agravos: AgravoId[], ids: string[], periodos: Periodo[]): RespostaComparacao {
+  const partes = agravos.map((a) => comparar(base, a, ids, periodos));
+  if (partes.length === 1) return partes[0];
+
+  // aviso de todas as doenças: uma vez; de algumas: "Zika, SRAG: aviso"
+  const juntarAvisos = (listas: string[][]) => {
+    const doencas = new Map<string, string[]>();
+    listas.forEach((lista, i) => {
+      for (const t of lista) doencas.set(t, [...(doencas.get(t) ?? []), AGRAVOS[agravos[i]].nome]);
+    });
+    return [...doencas.entries()].map(([t, nomes]) => (nomes.length === listas.length ? t : `${nomes.join(", ")}: ${t}`));
+  };
+
+  const primeira = partes[0];
+  const avisos = [
+    "Doenças diferentes têm definição de caso, fonte e cobertura próprias: compare taxas e tendências, não só valores absolutos.",
+    ...juntarAvisos(partes.map((p) => p.avisos)),
+  ];
+  const periodosSaida = primeira.periodos.map((p, i) => ({ ...p, avisos: juntarAvisos(partes.map((x) => x.periodos[i].avisos)) }));
+
+  // agrupa por recorte, na ordem pedida; dentro do recorte, na ordem das doenças
+  const linhas = ids.flatMap((id) => partes.flatMap((p) => p.linhas.filter((l) => l.id === id || l.id === `UF:${id.slice(3).toUpperCase()}`)));
+  const vistas = new Set<string>();
+  // combinação que não existe (capital sem série naquela doença) sai da tabela; o aviso explica
+  const unicas = linhas.filter((l) => !l.semSerie && (vistas.has(l.chave) ? false : (vistas.add(l.chave), true)));
+
+  const capitais = primeira.opcoes.capitais.map((c, i) => {
+    const com = partes.flatMap((p) => p.opcoes.capitais[i].agravosComSerie);
+    return { ...c, disponivel: com.length > 0, agravosComSerie: com };
+  });
+  const inicios = partes.map((p) => p.cobertura.inicio).filter((x): x is string => Boolean(x)).sort();
+  const fins = partes.map((p) => p.cobertura.fim).filter((x): x is string => Boolean(x)).sort();
+
+  return {
+    ...primeira,
+    agravos,
+    porAgravo: partes.flatMap((p) => p.porAgravo),
+    cobertura: { inicio: inicios[0] ?? null, fim: fins[fins.length - 1] ?? null },
+    capitaisDisponiveis: partes.some((p) => p.capitaisDisponiveis),
+    periodos: periodosSaida,
+    linhas: unicas,
+    avisos,
+    opcoes: { ...primeira.opcoes, capitais },
   };
 }

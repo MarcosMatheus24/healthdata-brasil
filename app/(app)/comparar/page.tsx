@@ -12,27 +12,30 @@ export const maxDuration = 60;
 export const metadata: Metadata = {
   title: "Comparar recortes e períodos",
   description:
-    "Compare Brasil, regiões, UFs e capitais em até quatro períodos: casos, taxa por 100 mil habitantes e variação, com a fonte e a amostragem de cada número.",
+    "Compare Brasil, regiões, UFs e capitais, uma ou várias doenças, em até quatro períodos: casos, taxa por 100 mil habitantes e variação, com a fonte e a amostragem de cada número.",
 };
 
 export default async function CompararPage({
   searchParams,
 }: {
-  searchParams: Promise<{ agravo?: string; recortes?: string; periodos?: string }>;
+  searchParams: Promise<{ agravo?: string; agravos?: string; recortes?: string; periodos?: string }>;
 }) {
   const sp = await searchParams;
-  const agravo = lerAgravo(sp.agravo ?? "dengue") ?? "dengue";
   const base = await getBase();
   const estados = statusAgravos(base).map((e) => ({ id: e.id, estado: e.estado }));
+  const coletado = (a: string) => estados.find((e) => e.id === a)?.estado === "coletado";
+  // ?agravos=dengue,zika (várias doenças) ou ?agravo=dengue; só entram as que têm coleta
+  const pedidos = (sp.agravos ?? sp.agravo ?? "dengue").split(",").map((t) => lerAgravo(t.trim())).filter((a): a is NonNullable<typeof a> => Boolean(a));
+  const agravos = [...new Set(pedidos)].filter(coletado);
 
-  const qs = new URLSearchParams({ agravo });
+  const qs = new URLSearchParams({ agravos: agravos.join(",") });
   if (sp.recortes) qs.set("recortes", sp.recortes);
   if (sp.periodos) qs.set("periodos", sp.periodos);
 
   let inicial: RespostaComparacao | null = null;
   let erro: string | null = null;
   try {
-    inicial = estados.find((e) => e.id === agravo)?.estado === "coletado" ? await buscarComparacao(qs) : null;
+    inicial = agravos.length ? await buscarComparacao(qs) : null;
   } catch (e) {
     erro = e instanceof Error ? e.message : "Falha ao consultar o back-end.";
   }
@@ -55,7 +58,7 @@ export default async function CompararPage({
         </div>
       )}
       <CompararClient
-        key={agravo}
+        key={agravos.join(",")}
         inicial={inicial}
         estados={estados}
         recortesIniciais={inicial?.linhas.map((l) => l.id) ?? (sp.recortes ? sp.recortes.split(",") : ["BR"])}

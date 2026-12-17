@@ -1,11 +1,16 @@
 import type { Request, Response } from "express";
 import { AGRAVO_IDS, lerAgravo } from "../lib/agravos";
-import { LIMITES, comparar, lerPeriodo, type Periodo } from "../lib/comparacao";
+import { LIMITES, compararVarios, lerPeriodo, type Periodo } from "../lib/comparacao";
+import type { AgravoId } from "../lib/agravos";
 import { agravoDisponivel, getBase } from "../lib/data";
 import { CACHE_60S, param } from "../util";
 
 /**
  * GET /api/comparar?agravo=dengue&recortes=UF:BA,UF:PE,CAP:2927408,R:Nordeste&periodos=2023,2024
+ * GET /api/comparar?agravos=dengue,zika,srag&recortes=UF:BA&periodos=2024
+ *
+ * agravos (até 4, separados por vírgula) ou agravo: doenças sem coleta publicada são ignoradas
+ * (e citadas em `avisos`); se nenhuma tiver coleta, 409.
  *
  * recortes (até 12, separados por vírgula):
  *   BR · R:<Região> (Norte, Nordeste, Sudeste, Sul, Centro-Oeste) · UF:<sigla> · CAP:<código IBGE da capital>
@@ -15,15 +20,19 @@ import { CACHE_60S, param } from "../util";
  * Sem `recortes`: Brasil e as cinco regiões. Sem `periodos`: os dois últimos anos completos.
  */
 export async function compararRota(req: Request, res: Response) {
-  const agravoParam = param(req, "agravo");
-  const agravo = lerAgravo(agravoParam);
-  if (!agravo) {
-    return res.status(400).json({ erro: "agravo_invalido", mensagem: `Agravo "${agravoParam}" não é monitorado.`, agravosDisponiveis: AGRAVO_IDS });
+  const textosAgravo = (param(req, "agravos") ?? param(req, "agravo") ?? "dengue").split(",").map((t) => t.trim()).filter(Boolean);
+  const lidos = textosAgravo.map((t) => ({ t, a: lerAgravo(t) }));
+  const invalido = lidos.find((x) => !x.a);
+  if (invalido) {
+    return res.status(400).json({ erro: "agravo_invalido", mensagem: `Agravo "${invalido.t}" não é monitorado.`, agravosDisponiveis: AGRAVO_IDS });
   }
+  const pedidos = [...new Set(lidos.map((x) => x.a as AgravoId))].slice(0, LIMITES.agravos);
 
   const base = await getBase();
-  if (!agravoDisponivel(base, agravo)) {
-    return res.status(409).json({ erro: "sem_coleta", mensagem: `${agravo} ainda não tem coleta publicada.` });
+  const agravos = pedidos.filter((a) => agravoDisponivel(base, a));
+  const semColeta = pedidos.filter((a) => !agravoDisponivel(base, a));
+  if (!agravos.length) {
+    return res.status(409).json({ erro: "sem_coleta", mensagem: `${pedidos.join(", ")}: ainda sem coleta publicada.` });
   }
 
   const lista = (nome: string) =>
@@ -53,5 +62,7 @@ export async function compararRota(req: Request, res: Response) {
     periodos = [lerPeriodo(String(ano - 2)) as Periodo, lerPeriodo(String(ano - 1)) as Periodo];
   }
 
-  return res.set("Cache-Control", CACHE_60S).json(comparar(base, agravo, ids, periodos));
+  const resposta = compararVarios(base, agravos, ids, periodos);
+  if (semColeta.length) resposta.avisos.unshift(`Sem coleta publicada, fora da comparação: ${semColeta.join(", ")}.`);
+  return res.set("Cache-Control", CACHE_60S).json(resposta);
 }

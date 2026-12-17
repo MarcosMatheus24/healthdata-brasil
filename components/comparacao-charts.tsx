@@ -34,7 +34,7 @@ export function BarrasComparadas({
   formatar,
   unidade = "",
 }: {
-  linhas: { id: string; rotulo: string; valores: { valor: number | null; motivo?: string }[] }[];
+  linhas: { id: string; rotulo: string; cor?: string; valores: { valor: number | null; motivo?: string }[] }[];
   periodos: string[];
   formatar: (n: number) => string;
   unidade?: string;
@@ -57,8 +57,9 @@ export function BarrasComparadas({
           onPointerEnter={() => setFoco(l.id)}
           onPointerLeave={() => setFoco(null)}
         >
-          <span className="truncate text-[0.86rem] font-medium text-ink" title={l.rotulo}>
-            {l.rotulo}
+          <span className="flex min-w-0 items-center gap-1.5 text-[0.86rem] font-medium text-ink" title={l.rotulo}>
+            {l.cor && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.cor }} />}
+            <span className="truncate">{l.rotulo}</span>
           </span>
           <div className="relative space-y-[2px]">
             {l.valores.map((v, i) => (

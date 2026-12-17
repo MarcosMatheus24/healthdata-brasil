@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AGRAVOS, type AgravoId } from "@/lib/agravos";
+import { AGRAVOS, LISTA_AGRAVOS, type AgravoId } from "@/lib/agravos";
 import { LIMITES, rotuloPeriodo, type LinhaComparacao, type RespostaComparacao, type ValorPeriodo } from "@/lib/comparacao";
 import { compacto, int, taxa } from "@/lib/format";
-import { AgravoSelector, type EstadoAgravoResumo } from "@/components/agravo-selector";
+import type { EstadoAgravoResumo } from "@/components/agravo-selector";
 import { Aviso, NotaMetodologica } from "@/components/ui";
 import { BarrasComparadas, CORES_PERIODO, LegendaPeriodos, SeriesSobrepostas } from "@/components/comparacao-charts";
 
@@ -80,26 +80,30 @@ export function CompararClient({
   recortesIniciais: string[];
   periodosIniciais: PeriodoEdit[];
 }) {
-  const [agravo, setAgravo] = useState<AgravoId>(inicial?.agravo ?? "dengue");
+  /** Doenças comparadas ao mesmo tempo (só as que têm coleta publicada podem entrar). */
+  const [agravos, setAgravos] = useState<AgravoId[]>(inicial?.agravos ?? ["dengue"]);
   const [nivel, setNivel] = useState<Nivel>(recortesIniciais.some((r) => r.startsWith("CAP:")) ? "capital" : recortesIniciais.some((r) => r.startsWith("UF:")) ? "uf" : "regiao");
   const [regiao, setRegiao] = useState("");
   const [selecionados, setSelecionados] = useState<string[]>(recortesIniciais);
   const [periodos, setPeriodos] = useState<PeriodoEdit[]>(periodosIniciais);
   const [metrica, setMetrica] = useState<Metrica>("taxa");
   const [dados, setDados] = useState<RespostaComparacao | null>(inicial);
-  const [recorteSerie, setRecorteSerie] = useState<string>(recortesIniciais[0] ?? "BR");
+  /** Linha (doença + recorte) mostrada na série mensal. */
+  const [recorteSerie, setRecorteSerie] = useState<string>(inicial?.linhas[0]?.chave ?? "");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const def = AGRAVOS[agravo];
+  const nomes = agravos.map((a) => AGRAVOS[a].nome).join(", ");
+  const varias = (dados?.agravos.length ?? agravos.length) > 1;
+  const coletados = LISTA_AGRAVOS.filter((a) => estados.find((e) => e.id === a.id)?.estado === "coletado").map((a) => a.id);
   const opcoes = dados?.opcoes;
 
-  const buscar = useCallback(async (a: AgravoId, ids: string[], ps: PeriodoEdit[]) => {
-    if (!ps.length) return;
+  const buscar = useCallback(async (as: AgravoId[], ids: string[], ps: PeriodoEdit[]) => {
+    if (!ps.length || !as.length) return;
     setCarregando(true);
     setErro(null);
     // Sem recorte marcado a consulta continua: ela traz as opções (capitais com série) da doença escolhida.
     // "BR" só serve de recorte de apoio e a linha é descartada abaixo.
-    const qs = new URLSearchParams({ agravo: a, recortes: (ids.length ? ids : ["BR"]).join(","), periodos: ps.map(paraParametro).join(",") });
+    const qs = new URLSearchParams({ agravos: as.join(","), recortes: (ids.length ? ids : ["BR"]).join(","), periodos: ps.map(paraParametro).join(",") });
     try {
       const r = await fetch(`/api/comparar?${qs}`, { cache: "no-store" });
       const corpo = await r.json();
@@ -125,13 +129,14 @@ export function CompararClient({
     }
     const incompletos = periodos.some((p) => !p.inicio || !p.fim || p.inicio > p.fim);
     if (incompletos) return;
-    const t = setTimeout(() => void buscar(agravo, selecionados, periodos), 300);
+    const t = setTimeout(() => void buscar(agravos, selecionados, periodos), 300);
     return () => clearTimeout(t);
-  }, [agravo, selecionados, periodos, buscar, inicial]);
+  }, [agravos, selecionados, periodos, buscar, inicial]);
 
   useEffect(() => {
-    if (!selecionados.includes(recorteSerie) && selecionados.length) setRecorteSerie(selecionados[0]);
-  }, [selecionados, recorteSerie]);
+    const chaves = dados?.linhas.map((l) => l.chave) ?? [];
+    if (chaves.length && !chaves.includes(recorteSerie)) setRecorteSerie(chaves[0]);
+  }, [dados, recorteSerie]);
 
   /* ---------------------------------------------------------------- opções por nível e região */
   const lista = useMemo(() => {
@@ -164,9 +169,12 @@ export function CompararClient({
   const selecionarVisiveis = () =>
     setSelecionados((s) => [...new Set([...s, ...lista.filter((o) => o.ok).map((o) => o.id)])].slice(0, LIMITES.recortes));
 
-  const trocarAgravo = (novo: AgravoId) => {
-    setAgravo(novo);
-  };
+  // liga/desliga uma doença; pelo menos uma fica marcada
+  const alternarAgravo = (id: AgravoId) =>
+    setAgravos((as) =>
+      as.includes(id) ? (as.length > 1 ? as.filter((x) => x !== id) : as) : LISTA_AGRAVOS.map((a) => a.id).filter((x) => x === id || as.includes(x)),
+    );
+  const todasDoencas = coletados.length > 1 && coletados.every((id) => agravos.includes(id));
 
   /* ---------------------------------------------------------------- períodos */
   const alterarPeriodo = (i: number, campo: keyof PeriodoEdit, valor: string) =>
@@ -191,18 +199,22 @@ export function CompararClient({
   /* ---------------------------------------------------------------- saída */
   const rotulosPeriodos = (dados?.periodos ?? []).map((p) => p.rotulo);
   const formatar = formatoDe(metrica);
+  const rotuloLinha = (l: LinhaComparacao) => (varias ? `${l.rotulo} · ${AGRAVOS[l.agravo].nome}` : l.rotulo);
   const linhasGrafico = (dados?.linhas ?? []).map((l) => ({
-    id: l.id,
-    rotulo: l.rotulo,
+    id: l.chave,
+    rotulo: rotuloLinha(l),
+    // ponto com a cor de identificação da doença (a cor da barra continua sendo a do período)
+    cor: varias ? AGRAVOS[l.agravo].cor : undefined,
     valores: l.valores.map((v) => ({ valor: valorDe(v, metrica), motivo: motivoDe(v) })),
   }));
-  const linhaSerie: LinhaComparacao | undefined = dados?.linhas.find((l) => l.id === recorteSerie) ?? dados?.linhas[0];
+  const linhaSerie: LinhaComparacao | undefined = dados?.linhas.find((l) => l.chave === recorteSerie) ?? dados?.linhas[0];
 
   const baixarCsv = () => {
     if (!dados) return;
-    const cab = ["recorte", "nivel", "tipo", ...dados.periodos.flatMap((p) => [`casos_${p.rotulo}`, `taxa100mil_${p.rotulo}`, `populacao_media_${p.rotulo}`]), ...dados.periodos.slice(1).map((p) => `var_taxa_mes_pct_${p.rotulo}_vs_${dados.periodos[0].rotulo}`)];
+    const cab = ["doenca", "recorte", "nivel", "tipo", ...dados.periodos.flatMap((p) => [`casos_${p.rotulo}`, `taxa100mil_${p.rotulo}`, `populacao_media_${p.rotulo}`]), ...dados.periodos.slice(1).map((p) => `var_taxa_mes_pct_${p.rotulo}_vs_${dados.periodos[0].rotulo}`)];
     const linhas = dados.linhas.map((l) =>
       [
+        AGRAVOS[l.agravo].nome,
         `"${l.rotulo}"`,
         l.nivel,
         l.tipo,
@@ -211,10 +223,11 @@ export function CompararClient({
       ].join(";"),
     );
     const texto = [
-      `# HealthData Brasil — comparacao de ${def.nome}`,
-      `# Contagem: ${dados.definicao}`,
-      `# Fonte: ${dados.fonte} + IBGE (populacao)`,
-      `# ${dados.metodoColeta === "amostragem" ? "Valores estimados por amostragem" : "Contagem censitaria"}; celulas com < 5 registros suprimidas`,
+      `# HealthData Brasil — comparacao de ${dados.porAgravo.map((a) => a.nome).join(", ")}`,
+      ...dados.porAgravo.map(
+        (a) => `# ${a.nome}: ${a.definicao}; fonte ${a.fonte} + IBGE (populacao); ${a.metodoColeta === "amostragem" ? "estimado por amostragem" : "contagem censitaria"}`,
+      ),
+      `# Celulas com < 5 registros na amostra suprimidas`,
       "",
       cab.join(";"),
       ...linhas,
@@ -222,19 +235,53 @@ export function CompararClient({
     const url = URL.createObjectURL(new Blob([`\uFEFF${texto}`], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `healthdata-comparacao-${agravo}.csv`;
+    a.download = `healthdata-comparacao-${agravos.join("-")}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  const estadoAgravo = estados.find((e) => e.id === agravo)?.estado;
+  const algumaColetada = agravos.some((a) => coletados.includes(a));
 
   return (
     <>
       {/* ------------------------------------------------------------ filtros */}
       <div className="relative z-30 border-b border-line bg-canvas/80 backdrop-blur-xl lg:sticky lg:top-16">
         <div className="wrap flex flex-wrap items-center gap-x-5 gap-y-3 py-3">
-          <AgravoSelector valor={agravo} onChange={trocarAgravo} estados={estados} />
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="kicker hidden shrink-0 sm:inline">Doenças</span>
+            <div role="group" aria-label="Doenças na comparação" className="flex flex-wrap items-center gap-1 rounded-full border border-line-strong bg-surface p-1">
+              {LISTA_AGRAVOS.map((a) => {
+                const ativo = agravos.includes(a.id);
+                const ok = coletados.includes(a.id);
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-pressed={ativo}
+                    disabled={!ok}
+                    title={ok ? undefined : `${a.nome}: sem coleta publicada`}
+                    onClick={() => alternarAgravo(a.id)}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      ativo ? "bg-ink text-canvas" : "text-ink-soft hover:text-ink"
+                    }`}
+                  >
+                    <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: a.cor }} />
+                    {a.nome}
+                  </button>
+                );
+              })}
+              {coletados.length > 1 && (
+                <button
+                  type="button"
+                  aria-pressed={todasDoencas}
+                  onClick={() => setAgravos(todasDoencas ? [coletados[0]] : coletados)}
+                  className="mono rounded-full px-3 py-1 text-[12px] text-brand hover:text-ink"
+                >
+                  {todasDoencas ? "só uma" : "todas"}
+                </button>
+              )}
+            </div>
+          </div>
           <div className="relative grid grid-cols-3 rounded-full border border-line-strong bg-surface p-0.5" role="group" aria-label="Nível territorial">
             {(["regiao", "uf", "capital"] as const).map((n) => (
               <button
@@ -282,8 +329,8 @@ export function CompararClient({
       </div>
 
       <div className="wrap py-10">
-        {estadoAgravo !== "coletado" ? (
-          <Aviso>{def.nome} ainda não tem coleta publicada: não há o que comparar.</Aviso>
+        {!algumaColetada ? (
+          <Aviso>{nomes} ainda sem coleta publicada: não há o que comparar.</Aviso>
         ) : (
           <div className="grid gap-8 lg:grid-cols-[22rem_1fr]">
             {/* -------------------------------------------------------- painel de escolha */}
@@ -327,7 +374,7 @@ export function CompararClient({
                       <li key={o.id}>
                         <label
                           className={`flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-[0.86rem] hover:bg-brand-wash/50 ${!o.ok || cheio ? "opacity-50" : ""}`}
-                          title={!o.ok ? `A coleta atual de ${def.nome} não traz a série desta capital.` : undefined}
+                          title={!o.ok ? `A coleta atual de ${nomes} não traz a série desta capital.` : undefined}
                         >
                           <input type="checkbox" checked={marcado} disabled={(!o.ok && !marcado) || cheio} onChange={() => alternar(o.id)} className="accent-[var(--color-brand)]" />
                           <span className="flex-1 truncate">{o.rotulo}</span>
@@ -339,7 +386,7 @@ export function CompararClient({
                 </ul>
                 {nivel === "capital" && !dados?.capitaisDisponiveis && (
                   <p className="mt-3 text-[13px] leading-relaxed text-ink-mute">
-                    A coleta atual de {AGRAVOS[dados?.agravo ?? agravo].nome} não guarda a série por capital. Ela entra na próxima coleta do ETL.
+                    A coleta atual de {nomes} não guarda a série por capital. Ela entra na próxima coleta do ETL.
                   </p>
                 )}
               </section>
@@ -430,9 +477,16 @@ export function CompararClient({
               )}
               {dados && (
                 <>
-                  <p className="text-[13px] text-ink-mute">
-                    <span className="font-medium text-ink">{AGRAVOS[dados.agravo].nome}</span> · {dados.definicao} · fonte {dados.fonte}
-                  </p>
+                  <ul className="space-y-1">
+                    {dados.porAgravo.map((a) => (
+                      <li key={a.agravo} className="flex items-baseline gap-2 text-[13px] text-ink-mute">
+                        <span aria-hidden className="h-2 w-2 shrink-0 translate-y-[-1px] rounded-full" style={{ background: AGRAVOS[a.agravo].cor }} />
+                        <span>
+                          <span className="font-medium text-ink">{a.nome}</span> · {a.definicao} · fonte {a.fonte}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                   {[...dados.avisos, ...dados.periodos.flatMap((p) => p.avisos.map((a) => `${p.rotulo}: ${a}`))].map((a) => (
                     <Aviso key={a}>{a}</Aviso>
                   ))}
@@ -470,19 +524,19 @@ export function CompararClient({
                       </h2>
                       <select
                         aria-label="Recorte da série"
-                        value={linhaSerie?.id ?? ""}
+                        value={linhaSerie?.chave ?? ""}
                         onChange={(e) => setRecorteSerie(e.target.value)}
                         className="mono border border-line-strong px-3 py-1.5 text-[13px] focus:border-brand focus:outline-none"
                       >
                         {dados.linhas.map((l) => (
-                          <option key={l.id} value={l.id}>
-                            {l.rotulo}
+                          <option key={l.chave} value={l.chave}>
+                            {rotuloLinha(l)}
                           </option>
                         ))}
                       </select>
                     </div>
                     <p className="mt-1 text-[13px] text-ink-mute">
-                      {def.unidadeContagem} {linhaSerie?.tipo === "observado" ? "observados" : "estimados"} por mês, alinhados pelo mês relativo de cada período.
+                      {linhaSerie ? AGRAVOS[linhaSerie.agravo].unidadeContagem : "casos"} {linhaSerie?.tipo === "observado" ? "observados" : "estimados"} por mês, alinhados pelo mês relativo de cada período.
                     </p>
                     <div className="mt-3">
                       <LegendaPeriodos periodos={rotulosPeriodos} />
@@ -522,9 +576,15 @@ export function CompararClient({
                         </thead>
                         <tbody>
                           {dados.linhas.map((l) => (
-                            <tr key={l.id} className="border-t border-line">
+                            <tr key={l.chave} className="border-t border-line">
                               <td className="px-3 py-2">
                                 <span className="font-medium">{l.rotulo}</span>
+                                {varias && (
+                                  <span className="ml-2 inline-flex items-center gap-1 text-[12px] text-ink-soft">
+                                    <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: AGRAVOS[l.agravo].cor }} />
+                                    {AGRAVOS[l.agravo].nome}
+                                  </span>
+                                )}
                                 <span className="mono ml-2 text-[11px] text-ink-mute">{l.tipo}</span>
                               </td>
                               {l.valores.map((v, i) => (
@@ -557,7 +617,7 @@ export function CompararClient({
 
                   <NotaMetodologica>
                     Taxa no período = casos ÷ população média dos meses (IBGE) × 100 mil. As variações comparam a taxa por mês, então
-                    períodos de tamanhos diferentes não distorcem a diferença. Recortes “estimado” vêm da amostra de {def.nome}; “observado”
+                    períodos de tamanhos diferentes não distorcem a diferença. Recortes “estimado” vêm da amostra de cada doença; “observado”
                     são séries coletadas inteiras (as capitais, na dengue). Células com menos de 5 registros na amostra ficam suprimidas.
                   </NotaMetodologica>
                 </>

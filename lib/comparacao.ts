@@ -5,7 +5,7 @@ import type { AgravoId } from "@/lib/agravos";
  * backend/src/lib/comparacao.ts; este arquivo espelha o contrato de /api/comparar).
  */
 
-export const LIMITES = { recortes: 12, periodos: 4, mesesPorPeriodo: 240 };
+export const LIMITES = { recortes: 12, periodos: 4, mesesPorPeriodo: 240, agravos: 4 };
 
 export type NivelRecorte = "brasil" | "regiao" | "uf" | "capital";
 
@@ -36,6 +36,9 @@ export type Variacao = {
 };
 
 export type LinhaComparacao = {
+  /** Chave única da linha: doença + recorte (várias doenças podem ter o mesmo recorte). */
+  chave: string;
+  agravo: AgravoId;
   id: string;
   nivel: NivelRecorte;
   rotulo: string;
@@ -47,15 +50,32 @@ export type LinhaComparacao = {
   series: { mes: string; valor: number | null }[][];
   /** Recorte medido por amostra (estimado) ou observado inteiro. */
   tipo: "estimado" | "observado";
+  /** A coleta da doença não tem série para este recorte (capital em coleta antiga). */
+  semSerie: boolean;
 };
 
 export type OpcoesComparacao = {
   regioes: string[];
   ufs: { sigla: string; nome: string; regiao: string | null }[];
-  capitais: { codigo: string; nome: string; ufSigla: string; regiao: string | null; disponivel: boolean }[];
+  capitais: { codigo: string; nome: string; ufSigla: string; regiao: string | null; disponivel: boolean; agravosComSerie: AgravoId[] }[];
+};
+
+/** O que vale para cada doença da comparação (definição, fonte e cobertura da coleta). */
+export type ResumoAgravoComparacao = {
+  agravo: AgravoId;
+  nome: string;
+  definicao: string;
+  unidadeContagem: string;
+  fonte: string;
+  metodoColeta: "amostragem" | "censo";
+  cobertura: { inicio: string | null; fim: string | null };
+  capitaisDisponiveis: boolean;
 };
 
 export type RespostaComparacao = {
+  /** Doenças comparadas, na ordem pedida. `agravo` e os campos abaixo dele repetem a 1ª (compatibilidade). */
+  agravos: AgravoId[];
+  porAgravo: ResumoAgravoComparacao[];
   agravo: AgravoId;
   definicao: string;
   unidadeContagem: string;
